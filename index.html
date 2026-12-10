@@ -21,6 +21,9 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 #pidWrap{position:fixed;inset:44px 0 0 0;z-index:20;background:#1e1e1e;display:none}
 #pidWrap.on{display:block}
 #pidWrap iframe{width:100%;height:100%;border:0}
+#hmiWrap{position:fixed;inset:44px 0 0 0;z-index:20;background:#5c6366;display:none}
+#hmiWrap.on{display:block}
+#hmiWrap iframe{width:100%;height:100%;border:0}
 #loader{position:fixed;inset:0;z-index:50;background:#0d1117;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .4s}
 #loader.done{opacity:0;pointer-events:none}
 #bar{width:min(320px,70vw);height:6px;background:#21262d;border-radius:3px;overflow:hidden}
@@ -56,6 +59,7 @@ body.nopanels #walk .hint,body.nopanels #walk .movepad{display:none}
   <span class="brand">VARNHOLT</span>
   <button class="tab on" id="tab3d" data-i="t3d"></button>
   <button class="tab" id="tabPid" data-i="tpid"></button>
+  <button class="tab" id="tabHmi" data-i="thmi"></button>
   <span class="sp"></span>
   <button class="btn on" id="btnBeacon" data-i="beacons"></button>
   <button class="btn" id="btnWalk" data-i="walk"></button>
@@ -67,6 +71,8 @@ body.nopanels #walk .hint,body.nopanels #walk .movepad{display:none}
 <div id="hud"></div>
 
 <div id="pidWrap"><iframe id="pidFrame" title="P&ID" data-src="pid.html"></iframe></div>
+
+<div id="hmiWrap"><iframe id="hmiFrame" title="HMI" data-src="hmi.html"></iframe></div>
 
 <div id="walk">
   <span class="hint" data-i="hint"></span>
@@ -99,11 +105,11 @@ const GLB_FILES = [
 
 /* ---------- i18n ---------- */
 const I18N = {
-  ar:{t3d:'🌐 التوأم ثلاثي الأبعاد',tpid:'⚙ مخطط P&ID',walk:'🚶 وضع المشي',exit:'خروج من وضع المشي',
+  ar:{t3d:'🌐 التوأم ثلاثي الأبعاد',tpid:'⚙ مخطط P&ID',thmi:'🖥 HMI مضخة الحقن',walk:'🚶 وضع المشي',exit:'خروج من وضع المشي',
       hint:'اسحب/المس المشهد للنظر · أسهم النظر · WASD/الأسهم للحركة',mouse:'نظر بالماوس',panels:'اللوحات',
       loading:'جارٍ تحميل النموذج…',back:'فشل التحميل: ',
       beacons:'● مؤشرات الحالة',openpid:'فتح في P&ID',nomap:'لا يوجد ربط ثلاثي الأبعاد للمعدة: ',group:'مجموعة',items:'معدات في هذه المنطقة — اضغط للفتح في P&ID',st_run:'يعمل',st_off:'متوقف',st_trip:'تعثّر',st_alm:'إنذار'},
-  en:{t3d:'🌐 3D Twin',tpid:'⚙ P&ID',walk:'🚶 Walk Mode',exit:'EXIT WALK MODE',
+  en:{t3d:'🌐 3D Twin',tpid:'⚙ P&ID',thmi:'🖥 Injection Pump HMI',walk:'🚶 Walk Mode',exit:'EXIT WALK MODE',
       hint:'Drag or touch scene · look arrows · WASD/arrow keys move',mouse:'Mouse look',panels:'Panels',
       loading:'Loading model…',back:'Failed to load: ',
       beacons:'● Status markers',openpid:'Open in P&ID',nomap:'No 3D mapping for tag: ',group:'Group',items:'equipment in this area — click to open in P&ID',st_run:'Running',st_off:'Stopped',st_trip:'Tripped',st_alm:'Alarm'}
@@ -231,6 +237,7 @@ function enterWalk(){
   controls.enabled=false;walk.on=true;
   document.body.classList.add('walking');
   document.getElementById('pidWrap').classList.remove('on');
+  document.getElementById('hmiWrap').classList.remove('on');
   canvas.focus();
 }
 function exitWalk(){
@@ -311,19 +318,22 @@ document.getElementById('spd').onchange=e=>walk.mult=+e.target.value;
 document.getElementById('btnWalk').onclick=()=>{setTab('3d');enterWalk()};
 document.getElementById('exitWalk').onclick=exitWalk;
 
-/* ---------- Tabs: 3D is primary, P&ID is secondary ---------- */
+/* ---------- Tabs: 3D is primary, P&ID and the injection-pump HMI are secondary ---------- */
 function setTab(t){
-  const pid=t==='pid';
-  document.getElementById('tab3d').classList.toggle('on',!pid);
+  const pid=t==='pid',hmi=t==='hmi';
+  document.getElementById('tab3d').classList.toggle('on',!pid&&!hmi);
   document.getElementById('tabPid').classList.toggle('on',pid);
-  const w=document.getElementById('pidWrap'),fr=document.getElementById('pidFrame');
+  document.getElementById('tabHmi').classList.toggle('on',hmi);
+  const w=document.getElementById('pidWrap'),fr=document.getElementById('pidFrame'),hw=document.getElementById('hmiWrap'),hf=document.getElementById('hmiFrame');
   if(pid){if(!fr.src)fr.src=fr.dataset.src;if(walk.on)exitWalk()}
-  w.classList.toggle('on',pid);
+  if(hmi){if(!hf.src)hf.src=hf.dataset.src;if(walk.on)exitWalk()}
+  w.classList.toggle('on',pid);hw.classList.toggle('on',hmi);
 }
 document.getElementById('tab3d').onclick=()=>setTab('3d');
 document.getElementById('tabPid').onclick=()=>setTab('pid');
-// if this page is itself loaded inside the P&ID frame (wrong pid.html), hide the tab instead of nesting forever
-if(self!==top)document.getElementById('tabPid').style.display='none';
+document.getElementById('tabHmi').onclick=()=>setTab('hmi');
+// if this page is itself loaded inside the P&ID frame (wrong pid.html), hide the tabs instead of nesting forever
+if(self!==top){document.getElementById('tabPid').style.display='none';document.getElementById('tabHmi').style.display='none'}
 addEventListener('message',e=>{
   const m=e.data;if(!m)return;
   if(m.type==='show3d'){setTab('3d');if(m.tag)focusTag(m.tag)}
