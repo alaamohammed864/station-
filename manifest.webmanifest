@@ -1,0 +1,18 @@
+{
+  "name": "VARNHOLT Refinery Digital Twin",
+  "short_name": "VARNHOLT",
+  "description": "3D digital twin and P&ID / HMI training platform for a refinery",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1117",
+  "theme_color": "#161b22",
+  "lang": "ar",
+  "dir": "auto",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

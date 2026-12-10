@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VARNHOLT · P&ID HMI Training</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0f141a;color:#c9d1d9;font:12px 'Segoe UI',Tahoma,Arial,sans-serif;user-select:none}
+button,select{font:inherit;color:inherit;cursor:pointer;background:#21262d;border:1px solid #30363d;border-radius:4px;padding:5px 10px}
+button:hover{background:#30363d}button.on{background:#094771;border-color:#1f6feb;color:#fff}
+#app{display:grid;grid-template-rows:auto 1fr 96px;height:100%}
+#bar{display:flex;gap:5px;align-items:center;padding:5px 8px;background:#161b22;border-bottom:1px solid #30363d;overflow-x:auto;white-space:nowrap}
+#bar .sp{flex:1}
+#main{display:grid;grid-template-columns:1fr 290px;min-height:0}
+#cv{position:relative;min-width:0;background:radial-gradient(#1f2833 1px,transparent 1.2px) 0 0/24px 24px,#0c1117;direction:ltr}
+svg{width:100%;height:100%;display:block;touch-action:none}
+#panel{background:#161b22;border-inline-start:1px solid #30363d;padding:10px;overflow-y:auto}
+#alm{background:#161b22;border-top:1px solid #30363d;overflow-y:auto;padding:4px 8px}
+.ar{display:flex;gap:8px;align-items:center;padding:2px 0;font-family:Consolas,monospace;font-size:11px}
+.ar b{color:#f85149}.ar.k b{color:#d29922}.ar.k{opacity:.7}
+#badge{padding:3px 9px;border-radius:10px;background:#21262d}#badge.a{background:#8b0000;color:#fff;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.4}}
+h3{font-size:14px;color:#fff;margin-bottom:2px}.mut{color:#8b949e}
+.row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #21262d;font-size:11px}
+.row span:last-child{font-family:Consolas,monospace;text-align:end}
+.sec{margin-top:10px;font-weight:700;color:#8b949e;font-size:10px;text-transform:uppercase}
+.ok{color:#3fb950}.tr{color:#d29922}.er{color:#f85149}
+.sh{fill:url(#gm);stroke:#8a96a3;stroke-width:1.6;filter:url(#sd)}
+.pc{fill:none;stroke:#06090d;stroke-width:7.5;stroke-linejoin:round}
+.tg,.nm,.vl,.pl{paint-order:stroke;stroke:#0c1117;stroke-width:3px;stroke-linejoin:round}
+.brand{font-weight:800;color:#fff;letter-spacing:2px;padding:0 10px;border-inline-end:1px solid #30363d;direction:ltr}.brand i{color:#58a6ff;font-style:normal}
+.kp{padding:3px 9px;border-radius:4px;background:#0d1117;border:1px solid #30363d;font-family:Consolas,monospace;color:#7ee787;direction:ltr}
+#ttl{position:absolute;left:10px;bottom:8px;font:10px Consolas,monospace;color:#6e7681;pointer-events:none;direction:ltr;border:1px solid #30363d;padding:4px 8px;background:#0d1117cc}
+.e.run .sh{stroke:#3fb950}.e.off .sh{stroke:#5b6570}.e.trip .sh{stroke:#d29922}.e.alm .sh{stroke:#f85149}
+.e.sel .sh{stroke-width:3;filter:drop-shadow(0 0 4px #58a6ff)}
+.e{cursor:pointer}.e .dim{stroke:#8a96a3;fill:none;stroke-width:1.1}
+.lv{fill:#3b82f6;opacity:.5}
+.tg{font:700 11px Consolas,monospace;fill:#e6edf3;text-anchor:middle}
+.nm{font:9px 'Segoe UI',Tahoma,sans-serif;fill:#8b949e;text-anchor:middle}
+.vl{font:10px Consolas,monospace;fill:#7ee787;text-anchor:middle}.vl.h{fill:#f85149}
+.pp{fill:none;stroke-width:3.5;opacity:.28;stroke-linejoin:round}
+.pp.on{opacity:1;stroke-dasharray:9 6;animation:fl .7s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-15}}
+.pl{font:9px Consolas,monospace;fill:#8b949e;text-anchor:middle}
+.fm{fill:#ff7b00;opacity:0}.run .fm{opacity:.9;animation:fk .4s steps(2) infinite}
+@keyframes fk{50%{opacity:.5}}
+.blk{cursor:pointer}.blk rect{fill:#161b22;stroke:#30363d;stroke-width:2}.blk:hover rect{stroke:#58a6ff}
+@media(max-width:800px){#main{grid-template-columns:1fr}#panel{position:fixed;inset:auto 0 96px 0;max-height:40%;z-index:5}}
+
+/* --- stage 1 additions: ISA bubbles, arrows, legend --- */
+.ib circle{fill:#0d1117;stroke:#8b949e;stroke-width:1.2}.ib path{stroke:#8b949e;stroke-width:1.2;fill:none}
+.ib1{font:700 9px Consolas,monospace;fill:#e6edf3;text-anchor:middle}.ib2{font:8px Consolas,monospace;fill:#9aa5b1;text-anchor:middle}
+.tg{font-size:12px}.vl{font-size:11px}
+.ib.ctl circle{stroke:#58a6ff}.ib.ctl .ib1{fill:#79c0ff}
+.cp{margin-top:10px;border-top:1px solid #30363d;padding-top:6px}.cp .sec{font-weight:700;color:#79c0ff;margin-bottom:4px}
+.cp .row{display:flex;justify-content:space-between;align-items:center;margin:3px 0}
+.cp input{width:74px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:2px 4px;font:11px Consolas,monospace}
+.cp input:disabled{opacity:.45}.cp .bar{height:6px;background:#21262d;border-radius:3px;overflow:hidden;margin:4px 0}
+.cp .bar i{display:block;height:100%;background:#58a6ff;width:0}.cp .mrow{display:flex;gap:6px;margin:4px 0}.cp .mrow button.on{background:#1f6feb;color:#fff}
+.ah{opacity:.45}.ah.on{opacity:1}
+/* --- stage 4: thermo-lite --- */
+.th{margin-top:10px;border-top:1px solid #30363d;padding-top:6px}.th .sec{font-weight:700;color:#ffa657;margin-bottom:4px}.th .row{display:flex;justify-content:space-between;align-items:center;margin:2px 0;gap:8px}.th b{font:11px Consolas,monospace;color:#e6edf3;font-weight:400}
+.th input{width:74px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:2px 4px;font:11px Consolas,monospace}
+/* --- stage 7: training --- */
+#bar{flex-wrap:wrap;row-gap:4px;overflow-x:visible;white-space:normal}#bar button[data-u]{padding:3px 8px;font-size:12px}.tnh{margin-bottom:8px}
+.tnw{padding:10px 14px;overflow:auto;height:100%}.tnt{display:flex;gap:6px;align-items:center;margin-bottom:10px}.tnt button.on{background:#1f6feb;color:#fff}.tnt .sp{flex:1}
+.cards{display:flex;flex-wrap:wrap;gap:12px}.card{width:290px;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.card h3{color:#e6edf3;font-size:14px}.card p{color:#9aa5b1;font-size:12px;flex:1}.lvl{color:#e3b341}.lvl small{color:#8b949e}
+.tnh h2{font-size:17px;color:#fff}.tol{display:flex;flex-direction:column;gap:4px;margin:10px 0}.ob{display:flex;gap:8px;align-items:center;background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:5px 10px;font-size:12px}.ob .ot{flex:1}.ob .os{font:11px Consolas,monospace;color:#8b949e}
+.ob.ok{border-color:#238636}.ob.ok .oi{color:#3fb950}.ob.late{border-color:#9e6a03}.ob.late .oi{color:#d29922}.ob.bad{border-color:#da3633}.ob.bad .oi{color:#f85149}.ob.keep .oi{color:#58a6ff}
+.hintb{margin-top:8px;padding:8px 10px;background:#0b2a4a;border:1px solid #1f6feb;border-radius:6px;color:#cde}
+.cols{display:flex;gap:14px;flex-wrap:wrap}.pn{flex:1;min-width:300px;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.pn h3,.tnb h3{color:#79c0ff;font-size:13px;margin-top:6px}
+.fl{display:flex;gap:8px;align-items:center;border-bottom:1px solid #21262d;padding:3px 0}.fl span{flex:1;color:#9aa5b1}.tnb label{display:flex;flex-direction:column;gap:2px;font-size:11px;color:#8b949e}.tnb select{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:4px 6px}
+.ce .dt th.rot{writing-mode:vertical-rl;transform:rotate(180deg);height:70px;text-align:start;font:11px Consolas,monospace}.ce td.x{text-align:center;color:#f85149}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3fb950}.dot.pending{background:#d29922}.dot.latched{background:#f85149;box-shadow:0 0 6px #f85149}.dot.bypass{background:#8b949e}.ce tr.ce-latched{background:#2a1215}button.danger{border-color:#da3633;color:#ff7b72}
+.sim{margin:0 6px;font:700 12px Consolas,monospace;color:#79c0ff}.sim.p{color:#fff;background:#9e6a03;padding:1px 8px;border-radius:4px}.trb{background:#0b2a4a;border-color:#1f6feb;color:#fff;font:700 12px Consolas,monospace}
+.dt tr.ok td:nth-child(2){color:#3fb950}.dt tr.late td:nth-child(2){color:#d29922}.dt tr.bad td:nth-child(2){color:#f85149}.evl{font:11px Consolas,monospace;max-height:220px;overflow:auto;border:1px solid #21262d;padding:4px 8px}.evl i{color:#8b949e;font-style:normal;margin-inline-end:6px}.evl b{color:#79c0ff}.tnb label.ck{flex-direction:row;align-items:center;gap:6px;color:#c9d1d9}
+/* --- stage 5: trends & reports --- */
+#trv{position:absolute;inset:0;display:none;z-index:3;background:#0c1117;overflow:hidden;color:#c9d1d9}html[dir=rtl] #trv{direction:rtl}
+.trw{display:flex;height:100%}.trl{width:250px;border-inline-end:1px solid #30363d;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:0}#trq{width:100%;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:4px 6px}
+.trl .tt{color:#79c0ff;font-weight:700;font-size:12px}#trlist{flex:1;overflow:auto;font:11px Consolas,monospace}#trlist label{display:block;padding:1px 0;white-space:nowrap;cursor:pointer}#trlist i{color:#8b949e;font-style:normal}
+.trm{flex:1;display:flex;flex-direction:column;min-width:0;padding:6px 10px}.trt{display:flex;gap:10px;align-items:center;padding:2px 0 6px;font-size:12px}.trt .sp{flex:1}.trt label{display:flex;gap:4px;align-items:center}
+#trc{flex:1;width:100%;min-height:0;display:block}#trinfo{padding:4px 2px;font:11px Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px 14px;min-height:20px}
+.lg b,.chip b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px}.chip{display:inline-flex;align-items:center;border:1px solid;border-radius:10px;padding:1px 4px 1px 8px;margin:2px;font:11px Consolas,monospace}.chip button{border:0;background:none;color:#8b949e;padding:0 4px}
+.lg u{text-decoration:none;color:#fff;font-weight:700}.lg i{color:#8b949e;font-style:normal}.cu{color:#fff;font-weight:700}.ce{color:#79c0ff}
+.rpw{display:flex;gap:14px;padding:12px;height:100%;overflow:auto}.rpc{flex:1;min-width:300px;display:flex;flex-direction:column;gap:8px}.rpc h3{color:#79c0ff;font-size:13px;margin-top:6px}
+.rpc label{display:flex;flex-direction:column;gap:2px;font-size:11px;color:#8b949e}.rpc input,.rpc select,.rpc textarea{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:4px 6px;font:12px 'Segoe UI',Tahoma}
+.rb{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.sn{display:flex;gap:8px;align-items:center;font-size:12px;border-bottom:1px solid #21262d;padding:3px 0}.sn i{color:#8b949e;font-style:normal;flex:1}
+.dt{border-collapse:collapse;font:11px Consolas,monospace;width:100%}.dt th,.dt td{border-bottom:1px solid #21262d;padding:2px 6px;text-align:start}.up{color:#f0883e}.dn{color:#58a6ff}.sc{font:12px Consolas,monospace;padding:1px 0}#panel .tb{margin:6px 0}
+/* --- stage 3: alarm management --- */
+#app{grid-template-rows:auto 1fr var(--ah,170px)}
+@media(max-width:800px){#panel{inset:auto 0 var(--ah,170px) 0}}
+#alm{display:flex;flex-direction:column;padding:0;overflow:hidden}
+#atb{display:flex;gap:5px;align-items:center;padding:3px 8px;border-bottom:1px solid #30363d;flex-wrap:wrap}#atb .sp{flex:1}#atb .sep{width:1px;height:16px;background:#30363d}
+#atb button,#atb select{padding:2px 8px;font-size:11px}#atb b{color:#fff;margin-inline-start:3px}
+#atb .pf{border-color:#30363d;opacity:.45}#atb .pf.on{opacity:1}#atb .pf.p1.on{border-color:#f85149;color:#f85149}#atb .pf.p2.on{border-color:#ff9b3d;color:#ff9b3d}#atb .pf.p3.on{border-color:#e3b341;color:#e3b341}
+#abody{flex:1;overflow-y:auto;padding:3px 8px;min-height:0}
+.ar{display:flex;gap:8px;align-items:center;padding:2px 0;font-family:Consolas,monospace;font-size:11px;border-bottom:1px solid #21262d;cursor:pointer}
+.ar .msg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ar .n{color:#8b949e}.ar .st{color:#8b949e;white-space:nowrap}.ar .bt{display:flex;gap:4px}.ar button{padding:0 6px;font-size:10px}
+.pb{display:inline-block;min-width:24px;text-align:center;border-radius:3px;font-weight:700;color:#0d1117;background:#8b949e}.pb.p1,.ar.p1>.pb{background:#f85149}.pb.p2,.ar.p2>.pb{background:#ff9b3d}.pb.p3,.ar.p3>.pb{background:#e3b341}
+.ar.p1 b{color:#f85149}.ar.p2 b{color:#ff9b3d}.ar.p3 b{color:#e3b341}
+.ar.UNACK{background:#2a1215}.ar.RTN-UNACK{background:#122318}.ar.ACKED,.ar.RTN-ACK{opacity:.75}.ar.hj{cursor:default}.ar.hj .ev{min-width:70px;color:#79c0ff}.ar.hj.OPERATOR .ev{color:#a5d6ff}.ar.hj.OPERATOR .msg{color:#c9d1d9}
+.hx{display:flex;gap:6px;align-items:center;padding:2px 0}.hx button{padding:1px 8px;font-size:11px}
+.kg{display:flex;flex-wrap:wrap;gap:6px}.kc{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:4px 10px;min-width:120px}.kc.wide{flex:1 1 220px}
+.kc i{display:block;color:#8b949e;font-style:normal;font-size:10px}.kc>b{font:700 20px Consolas,monospace;color:#fff}.kc small{display:block;color:#8b949e;font-size:10px}
+.kc b.ok{color:#3fb950}.kc b.warn{color:#d29922}.kc b.bad,.tp.bad{color:#f85149}.tp{display:inline-block;margin:2px 6px 0 0;font:11px Consolas,monospace}
+.e.alm.p1 .sh{stroke:#f85149}.e.alm.p2 .sh{stroke:#ff9b3d}.e.alm.p3 .sh{stroke:#e3b341}.e.alm.un .sh{animation:ab .8s steps(2) infinite}@keyframes ab{50%{stroke:#5b6570}}
+.vl{text-anchor:start}.vl.mid{text-anchor:middle}
+.pl{font:9.5px Consolas,monospace}.pl.st{fill:#a5b3c2}
+.e.lg{cursor:default}.lg-h{font:700 13px 'Segoe UI',Tahoma,sans-serif;fill:#e6edf3;letter-spacing:1px}.lg-r{stroke:#30363d;fill:none}
+.lg-t{font:11px 'Segoe UI',Tahoma,sans-serif;fill:#9aa5b1}.lg-ln{stroke:#8a96a3;fill:none}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="bar"></div>
+ <div id="main"><div id="cv"><svg id="svg"></svg><div id="ttl"></div><div id="trv"></div></div><div id="panel"></div></div>
+ <div id="alm"></div>
+</div>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#161b22"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="js/pwa.js"></script>
+<script src="js/isa.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/data.js"></script>
+<script src="js/router.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/control.js"></script>
+<script src="js/thermo.js"></script>
+<script src="js/alarms.js"></script>
+<script src="js/historian.js"></script>
+<script src="js/sis.js"></script>
+<script src="js/training.js"></script>
+<script src="js/store.js"></script>
+<script>
+/* VARNHOLT P&ID HMI — main UI. Sheets: js/data.js (process), js/layout.js (positions), js/router.js (routing), js/isa.js (symbols), js/engine.js (solver). */
+/* ===== i18n ===== */
+let lang='ar';try{lang=localStorage.getItem('vh-lang')||'ar'}catch(e){}
+const I={ar:{ov:'نظرة عامة',start:'تشغيل',stop:'إيقاف',open:'فتح',close:'غلق',run:'يعمل',off:'متوقف',trip:'فصل (لا تغذية)',al:'الإنذارات',ack:'إقرار',reset:'إعادة ضبط',sc:'سيناريو تدريبي…',up:'المصدر (مدخل)',dn:'المستقبِل (مخرج)',st:'التيارات',d3:'عرض في 3D',hint:'انقر على أي معدة لعرضها والتحكم بها، أو انقر عليها مرتين للتشغيل/الإيقاف',none:'لا توجد إنذارات',pick:'اختر معدة من المخطط',state:'الحالة',lvl:'المستوى',goto:'فتح الوحدة',leg:'مفتاح الرموز'},
+en:{ov:'Overview',start:'Start',stop:'Stop',open:'Open',close:'Close',run:'Running',off:'Stopped',trip:'Tripped (no feed)',al:'Alarms',ack:'ACK',reset:'Reset',sc:'Training scenario…',up:'Upstream (inlets)',dn:'Downstream (outlets)',st:'Streams',d3:'Show in 3D',hint:'Click equipment to inspect & operate it; double-click to start/stop',none:'No active alarms',pick:'Select equipment on the diagram',state:'State',lvl:'Level',goto:'Open unit',leg:'Legend'}};
+const T=k=>I[lang][k];
+const D={tank:['Atmospheric storage tank – buffers feed and products between units.','خزان تخزين جوي – يوازن التغذية والمنتجات بين الوحدات.'],sph:['Pressurised sphere for LPG/NGL storage.','كرة ضغط لتخزين الغاز المسال.'],drum:['Process vessel – separates vapour/liquid phases and provides surge volume.','وعاء عملية – يفصل الطور الغازي عن السائل ويوفر حجم تخزين مؤقت.'],col:['Fractionation/absorption column – separates components by volatility on trays.','عمود تجزئة/امتصاص – يفصل المكونات حسب التطاير على الصواني.'],rx:['Fixed-bed catalytic reactor – converts sulfur compounds with hydrogen.','مفاعل حفاز بطبقة ثابتة – يحوّل مركبات الكبريت بوجود الهيدروجين.'],furn:['Fired heater – raises feed temperature; trips on low feed flow or loss of fuel gas.','فرن تسخين – يرفع حرارة التغذية؛ يفصل عند انخفاض التغذية أو فقدان غاز الوقود.'],hx:['Shell & tube exchanger – recovers heat or cools/condenses with cooling water.','مبادل حراري – يسترجع الحرارة أو يبرّد/يكثّف بماء التبريد.'],ac:['Air-cooled exchanger – cools process stream using fans.','مبرّد هوائي – يبرّد التيار بمراوح الهواء.'],pump:['Centrifugal pump – adds pressure to move liquid. Stopping it stops everything downstream.','مضخة طرد مركزي – ترفع الضغط لنقل السائل. إيقافها يوقف كل ما بعدها.'],comp:['Compressor – raises gas pressure (recycle, fuel gas, air).','ضاغط – يرفع ضغط الغاز (إعادة تدوير، وقود، هواء).'],valve:['Block valve – isolates a line.','صمام عزل – يعزل الخط.'],cv:['Control valve – regulates flow.','صمام تحكم – ينظم التدفق.'],psv:['Pressure safety valve – lifts to flare when vessel pressure is too high.','صمام أمان – يفتح نحو الشعلة عند ارتفاع الضغط في الوعاء.'],tower:['Cooling tower – rejects heat from cooling water to atmosphere.','برج تبريد – يطرح حرارة ماء التبريد إلى الجو.'],boiler:['Steam boiler – produces HP steam from BFW and fuel gas.','مرجل بخار – ينتج بخاراً عالي الضغط من ماء التغذية وغاز الوقود.'],pkg:['Package unit / header / boundary.','وحدة مجمّعة / مجمّع / حد الوحدة.'],flare:['Flare stack – safely burns relief and waste gases.','مدخنة الشعلة – تحرق غازات التنفيس والنفايات بأمان.']};
+D.hdr=['Header / manifold – collects or distributes a utility or product stream.','مجمّع / مشعب – يجمع أو يوزّع تياراً خدمياً أو منتجاً.'];
+
+/* ===== Flow scaling by the crude-charge controller (utilities and storage-to-storage lines excluded) ===== */
+const fq=p=>THERMO.rate(p);
+/* ===== Controller faceplate ===== */
+function ctlHTML(o){if(!(o.loops&&o.loops.length))return '';const A=lang=='ar';
+ return o.loops.map(id=>{const L=LOOP[id];return `<div class="cp" data-l="${id}"><div class="sec">${id} · ${L.name[A?1:0]}</div>
+ <div class="row"><span>PV</span><b id="cpv-${id}"></b></div>
+ <div class="row"><span>SP (${L.eu})</span><input type="number" step="any" id="csp-${id}"></div>
+ <div class="row"><span>OP (${A?L.fin_ar:L.fin_en})</span><input type="number" step="1" min="0" max="100" id="cop-${id}"></div>
+ <div class="bar"><i id="cb-${id}"></i></div>
+ <div class="mrow"><button data-m="AUTO" id="ca-${id}">AUTO</button><button data-m="MAN" id="cm-${id}">MAN</button></div>
+ <div class="row"><span>Kp</span><input type="number" step="any" min="0" id="ckp-${id}"></div>
+ <div class="row"><span>Ti (s)</span><input type="number" step="any" min="1" id="cti-${id}"></div></div>`}).join('')}
+function ctlBind(){document.querySelectorAll('#panel .cp').forEach(c=>{const id=c.dataset.l,L=LOOP[id];
+ $('csp-'+id).onchange=e=>{L.setSP(e.target.value,true);ALM.op(id+' SP → '+e.target.value+' '+L.eu,L.fin)};
+ $('cop-'+id).onchange=e=>{if(L.mode=='MAN'&&!L.stuck){L.op=clamp(+e.target.value||0,0,100);ALM.op(id+' OP → '+L.op.toFixed(1)+' %',L.fin)}};
+ $('ckp-'+id).onchange=e=>{const v=+e.target.value;if(v>=0){L.kp=v;ALM.op(id+' Kp → '+v,L.fin)}};
+ $('cti-'+id).onchange=e=>{const v=+e.target.value;if(v>=1){L.ti=v;ALM.op(id+' Ti → '+v+' s',L.fin)}};
+ c.querySelectorAll('button[data-m]').forEach(b=>b.onclick=()=>{if(L.mode!=b.dataset.m){L.mode=b.dataset.m;ALM.op(id+' mode → '+L.mode,L.fin)}ctlPaint(true)})});ctlPaint(true)}
+function ctlPaint(force){document.querySelectorAll('#panel .cp').forEach(c=>{const id=c.dataset.l,L=LOOP[id];
+ const set=(k,v)=>{const e=$(k+id);if(e&&(force||document.activeElement!==e))e.value=v};
+ $('cpv-'+id).textContent=L.pv.toFixed(L.dec)+' '+L.eu;set('csp-',L.sp.toFixed(L.dec+(L.dec?0:0)));set('cop-',L.op.toFixed(1));set('ckp-',L.kp);set('cti-',L.ti);
+ $('cb-'+id).style.width=L.op+'%';$('ca-'+id).classList.toggle('on',L.mode=='AUTO');$('cm-'+id).classList.toggle('on',L.mode=='MAN');
+ $('cop-'+id).disabled=L.mode!='MAN'})}
+/* ===== State ===== */
+let cur='ov',sel=null;const SHEETS={};
+const $=id=>document.getElementById(id);
+const svg=$('svg');let vb=[0,0,1200,700],R={pp:[],ov:[]};
+const u3=u=>UN[u][0].toUpperCase();
+const itag=i=>i.fn+'-'+i.num;
+for(const k in MC)document.documentElement.style.setProperty('--m-'+k,MC[k]);
+function setVB(){svg.setAttribute('viewBox',vb.map(v=>+v.toFixed(1)).join(' '))}
+
+/* ===== Geometry (cached per sheet) ===== */
+function sheetGeom(u){
+ if(SHEETS[u])return SHEETS[u];
+ const items=Object.values(E).filter(o=>o.u==u).map(o=>({o,tag:o.tag,type:o.type,x:o.x,y:o.y,w:o.geo[0],h:o.geo[1],nr:o.nr,lp:LP[o.tag]}));
+ const by={};items.forEach(it=>by[it.tag]=it);
+ const pipes=PL.filter(p=>(p.a&&p.a.u==u)||(p.b&&p.b.u==u)).map(p=>({i:p.i,p,a:p.a&&p.a.u==u?by[p.a.tag]:null,ap:p.ap,b:p.b&&p.b.u==u?by[p.b.tag]:null,bp:p.bp,lb:p.lb,f:p.f,an:p.an,bn:p.bn,
+  aRef:p.a&&p.a.u!=u?u3(p.a.u)+' · '+p.a.tag:undefined,bRef:p.b&&p.b.u!=u?u3(p.b.u)+' · '+p.b.tag:undefined}));
+ const g=Router.build(items,pipes);g.check=Router.check(g);return SHEETS[u]=g;
+}
+const UTL={};   /* per unit: pipes that connect it to utilities/flare (drawn as a bus on the overview) */
+function ovGeom(){
+ if(SHEETS.ov)return SHEETS.ov;
+ const BW=180,BH=90,items=SH.map(s=>({tag:s[0],x:OVL[s[0]][0],y:OVL[s[0]][1],w:BW,h:BH,nr:0,nolab:1}));
+ const by=Object.fromEntries(items.map(i=>[i.tag,i])),row=['sto','cdu','vdu','ht','am'];
+ const lk={};PL.forEach(p=>{if(p.a&&p.b&&p.a.u!=p.b.u){
+  if(p.a.u=='ut'||p.b.u=='ut'){const x=p.a.u=='ut'?p.b.u:p.a.u;(UTL[x]=UTL[x]||[]).push(p);return}
+  const k=p.a.u+'>'+p.b.u;(lk[k]=lk[k]||[]).push(p)}});
+ const links=Object.entries(lk).map(([k,ps])=>{const [a,b]=k.split('>'),A=by[a],B=by[b],d=row.indexOf(b)-row.indexOf(a);
+  const far=Math.abs(d)>1,sa=far?'T':(d>0?'R':'L'),sb=far?'T':(d>0?'L':'R'),m=(ps.find(p=>!AUX[p.m])||ps[0]).m;
+  return {k,ps,A,B,sa,sb,m}});
+ const grp={};links.forEach(l=>{(grp[l.A.tag+l.sa]=grp[l.A.tag+l.sa]||[]).push({l,e:'a',o:l.B,side:l.sa});(grp[l.B.tag+l.sb]=grp[l.B.tag+l.sb]||[]).push({l,e:'b',o:l.A,side:l.sb})});
+ Object.values(grp).forEach(arr=>{arr.sort((p,q)=>(p.side=='T'?(p.l.A===p.l.B?0:Math.abs(row.indexOf(p.o.tag)-row.indexOf(arr[0].l.A.tag===p.o.tag?arr[0].l.B.tag:arr[0].l.A.tag)))*0+(p.o.x-q.o.x):(p.o.y-q.o.y)));
+  arr.forEach((x,i)=>{x.l['p'+x.e]=x.side+('.'+((i+1)/(arr.length+1)).toFixed(2).slice(2))})});
+ const pipes=links.map((l,i)=>({i,l,a:l.A,ap:l.pa,b:l.B,bp:l.pb,lb:'',f:0,an:l.A.tag,bn:l.B.tag}));
+ const g=Router.build(items,pipes);g.links=links;g.check=Router.check(g);
+ /* utilities bus: one drop per unit, a horizontal bus and a drop to the UT block */
+ const ut=by.ut,busY=ut.y-70,cx=o=>o.x+BW/2;
+ g.bus={y:busY,drops:row.map(t=>({u:t,x:cx(by[t]),y0:by[t].y+BH})),ut:{x:cx(ut),y0:busY,y1:ut.y}};
+ const xs=g.bus.drops.map(d=>d.x).concat(g.bus.ut.x);g.bus.x0=Math.min(...xs);g.bus.x1=Math.max(...xs);
+ return SHEETS.ov=g;
+}
+
+/* ===== Rendering ===== */
+function arrowD(pts){const a=pts[pts.length-2],b=pts[pts.length-1],dx=Math.sign(b.x-a.x),dy=Math.sign(b.y-a.y);
+ return `M${b.x} ${b.y}L${b.x-dx*9+dy*5} ${b.y-dy*9+dx*5}L${b.x-dx*9-dy*5} ${b.y-dy*9-dx*5}Z`}
+const DEFS='<defs><linearGradient id="gm" x1="0" x2="1"><stop offset="0" stop-color="#202833"/><stop offset=".4" stop-color="#3b4755"/><stop offset="1" stop-color="#171d25"/></linearGradient><filter id="sd" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="2" flood-color="#000" flood-opacity=".55"/></filter></defs>';
+function symSVG(o){const T=ISA.T[o.type],[w,h]=o.geo;let s=T.draw(w,h);
+ const lv=T.lv&&o.l!==undefined?T.lv(w,h):null;
+ if(lv&&T.body)s+=`<clipPath id="c-${o.tag}"><path d="${T.body(w,h)}"/></clipPath><g clip-path="url(#c-${o.tag})"><rect class="lv" x="${lv.x}" y="${lv.bot}" width="${lv.w}" height="0" data-top="${lv.top}" data-bot="${lv.bot}"/></g>`;
+ return s}
+function labelSVG(it){const o=it.o,lb=it.lab;let s=`<g class="lb" transform="translate(${lb.x},${lb.y})"><text class="tg" x="${lb.w/2}" y="11">${o.tag}</text>`;
+ let k=0;for(const key of ['t','p','l']){if(!o.it[key])continue;const y=14+k*24+12;
+  s+=`<g transform="translate(14,${y})">${ISA.bubble(0,0,o.it[key].fn,o.it[key].num,key=='l'?'dcs':'field')}</g><text class="vl" x="31" y="${y+4}"></text>`;k++}
+ for(const id of o.lrows||[]){const L=LOOP[id],y=14+k*24+12;
+  s+=`<g transform="translate(14,${y})">${ISA.bubble(0,0,L.fn,L.num,'dcs','ctl')}</g><text class="vl" x="31" y="${y+4}"></text>`;k++}
+ return s+'</g>'}
+function build(){
+ R={pp:[],ov:[]};let h=DEFS;
+ const vw=(cur=='trd'||cur=='rpt'||cur=='trn');$('trv').style.display=vw?'block':'none';svg.style.display=vw?'none':'block';if(vw){trendRender();return}
+ if(cur=='leg'){const L=ISA.legend(lang);h+=L.svg;svg.innerHTML=h;fit();return}
+ if(cur=='ov'){
+  const g=ovGeom();
+  g.res.forEach((r,k)=>{const l=g.links[k],d=Router.toPath(r.pts);
+   h+=`<path class="pc" d="${d}"/><path class="pp" id="o${k}" d="${d}" stroke="${MC[l.m]}"/><path class="ah" id="oa${k}" d="${arrowD(r.pts)}" fill="${MC[l.m]}"/>`;R.ov.push(l.ps)});
+  const B=g.bus,bd=`M${B.x0} ${B.y}H${B.x1}`;
+  h+=`<path class="pc" d="${bd}"/><path class="pp ub" id="ubus" d="${bd}" stroke="#8b949e"/>`;
+  B.drops.forEach(d=>{const p=`M${d.x} ${d.y0}V${B.y}`;h+=`<path class="pc" d="${p}"/><path class="pp ub" id="ud-${d.u}" d="${p}" stroke="#8b949e"/>`});
+  {const p=`M${B.ut.x} ${B.ut.y0}V${B.ut.y1}`;h+=`<path class="pc" d="${p}"/><path class="pp ub" id="ud-ut" d="${p}" stroke="#8b949e"/>`}
+  h+=`<text class="lg-t" x="${B.x0}" y="${B.y-10}">${lang=='ar'?'مجمّع الخدمات والشعلة (بخار · ماء تبريد · وقود · هواء · شعلة)':'UTILITIES & FLARE BUS (steam · cooling water · fuel gas · air · flare)'}</text>`;
+  SH.forEach(s=>{const [x,y]=OVL[s[0]];h+=`<g class="blk" data-u="${s[0]}" transform="translate(${x},${y})"><rect width="180" height="90" rx="8"/><text class="tg" x="90" y="36" style="font-size:12px">${lang=='ar'?s[2]:s[1].split(' — ')[0]}</text><text class="nm" x="90" y="54">${lang=='ar'?s[1].split(' — ')[0]:s[2]}</text><text class="vl mid" id="b${s[0]}" x="90" y="74"></text></g>`});
+ }else{
+  const g=sheetGeom(cur);
+  g.res.forEach(r=>{const p=r.p,d=Router.toPath(r.pts),i=r.p.i;
+   h+=`<path class="pc" d="${d}"/><path class="pp" id="p${i}" d="${d}" stroke="${MC[p.p.m]}"/><path class="ah" id="a${i}" d="${arrowD(r.pts)}" fill="${MC[p.p.m]}"/>`;
+   const lb=r.lab;
+   if(lb&&lb.stub)h+=`<text class="pl st" id="t${i}" style="text-anchor:${lb.anchor}"><tspan x="${lb.t1[0]}" y="${lb.t1[1]}">${lb.l1}</tspan><tspan x="${lb.t1[0]}" y="${lb.t1[1]+lb.dy}">${lb.l2}</tspan><tspan x="${lb.t1[0]}" y="${lb.t1[1]+2*lb.dy}" id="s${i}"></tspan></text>`;
+   else if(lb)h+=`<text class="pl" id="t${i}" x="${lb.x}" y="${lb.y}" style="text-anchor:${lb.anchor}"></text>`;
+   R.pp.push(p.p)});
+  g.items.forEach(it=>{const o=it.o;h+=`<g class="e" data-t="${o.tag}" transform="translate(${o.x},${o.y})"><title>${o.tag} — ${o.name}</title>${symSVG(o)}${labelSVG(it)}</g>`});
+ }
+ svg.innerHTML=h;fit();
+}
+function fit(){let x0,y0,x1,y1,ttl;
+ if(cur=='trd'||cur=='rpt'||cur=='trn'){trendResize();return}
+ if(cur=='leg'){const L=ISA.legend(lang);[x0,y0,x1,y1]=[0,0,1100,L.h];ttl='ISA-5.1 SYMBOL LEGEND'}
+ else{const g=cur=='ov'?ovGeom():sheetGeom(cur);({x0,y0,x1,y1}=g.bounds);if(cur=='ov'){y0=Math.min(y0,g.bus.y-40)}ttl=cur=='ov'?'PLANT OVERVIEW':UN[cur][1]}
+ x0-=50;y0-=50;x1+=50;y1+=50;
+ const W=svg.clientWidth||1000,Hh=svg.clientHeight||600,k=cur=='leg'?(x1-x0)/W:Math.max((x1-x0)/W,(y1-y0)/Hh);   /* legend: fit width, pan down */
+ vb=cur=='leg'?[x0,y0,W*k,Hh*k]:[(x0+x1)/2-W*k/2,(y0+y1)/2-Hh*k/2,W*k,Hh*k];setVB();
+ $('ttl').textContent='VARNHOLT REFINERY  |  '+ttl+'  |  P&ID-'+(cur=='ov'?'OV':cur=='leg'?'LG':cur.toUpperCase())+'-001  |  REV B'}
+addEventListener('resize',()=>fit());
+const f0=n=>Math.round(n).toLocaleString('en-US');
+const th=n=>(n/1000).toFixed(1);
+function kpi(){const a=Object.values(E),n=a.filter(o=>o.pass).length;if(!$('k1'))return;
+ $('k1').textContent='CRUDE '+(E['P-1001'].pass?f0(50000*QF):0)+' kg/h';$('k2').textContent='RUN '+n+'/'+a.length;$('k3').textContent=new Date().toLocaleTimeString('en-GB')}
+function paint(){kpi();ctlPaint();thermoPaint();trainPaint();
+ if(cur=='trd'){trendPaint();return}
+ if(cur=='leg'||cur=='rpt'||cur=='trn')return;
+ if(cur=='ov'){R.ov.forEach((ps,i)=>{const on=ps.some(vis);[$('o'+i),$('oa'+i)].forEach(e=>e&&e.classList.toggle('on',on))});
+  let any=false;ovGeom().bus.drops.forEach(d=>{const on=(UTL[d.u]||[]).some(vis);any=any||on;$('ud-'+d.u).classList.toggle('on',on)});$('ubus').classList.toggle('on',any);$('ud-ut').classList.toggle('on',any);
+  SH.forEach(s=>{const os=Object.values(E).filter(o=>o.u==s[0]),n=os.filter(o=>o.pass).length,al=Object.values(alarms).filter(a=>E[a.tag]&&E[a.tag].u==s[0]&&a.act).length;const e=$('b'+s[0]);if(e){e.textContent=n+'/'+os.length+' ▶'+(al?'  ⚠ '+al:'');e.setAttribute('class','vl mid'+(al?' h':''))}});return}
+ const g=sheetGeom(cur);
+ g.res.forEach(r=>{const p=r.p.p,i=r.p.i,on=vis(p);[$('p'+i),$('a'+i)].forEach(e=>e&&e.classList.toggle('on',!!on));
+  if(r.lab){const fl=p.f?(on?th(fq(p))+' t/h':'0'):'';
+   if(r.lab.stub){const s=$('s'+i);if(s)s.textContent=fl}else{const t=$('t'+i);if(t)t.textContent=(p.lb||'')+(p.lb&&fl?' · ':'')+fl}}});
+ svg.querySelectorAll('.e[data-t]').forEach(gr=>{const o=E[gr.dataset.t];
+  const al=ALM.list().filter(s=>s.tag==o.tag&&!s.rtn),alm=al.length,pr=alm?Math.min(...al.map(s=>s.pri)):0,un=al.some(s=>!s.ack);
+  gr.setAttribute('class','e '+(alm?'alm p'+pr+(un?' un ':' '):'')+(!o.on?'off':o.pass?'run':'trip')+(sel==o.tag?' sel':''));
+  const lv=gr.querySelector('.lv');if(lv&&o.lv!==undefined){const top=+lv.dataset.top,bot=+lv.dataset.bot,H_=(bot-top)*o.lv/100;lv.setAttribute('y',bot-H_);lv.setAttribute('height',H_)}
+  const v=gr.querySelectorAll('.vl');let i=0;
+  const put=(txt,hi)=>{if(v[i]){v[i].textContent=txt;v[i].setAttribute('class','vl'+(hi?' h':''))}i++};
+  if(o.t)put(o.cur.t.toFixed(0)+' °C',o.pass&&o.cur.t>o.t[1]);
+  if(o.p)put(o.cur.p.toFixed(o.p[0]<1?2:1)+' bar',o.cur.p>o.p[1]);
+  if(o.lv!==undefined)put(o.lv.toFixed(0)+' %',o.lv>90||o.lv<10);
+  (o.lrows||[]).forEach(id=>{const L=LOOP[id];put(L.pv.toFixed(L.dec)+' '+(L.mode=='MAN'?'M':'A'),L.mode=='MAN'||Math.abs(L.sp-L.pv)/L.span>.1)});
+ });
+}
+
+/* ===== Alarm management UI (Stage 3) ===== */
+const AT_={en:{act:'Active',shf:'Shelved',his:'History',kpi:'KPI',ackall:'Ack all',ack:'ACK',shelve:'Shelve',unshelve:'Unshelve',min:'min',none:'No alarms',nosh:'No shelved alarms',
+  time:'Time',sim:'Sim',ev:'Event',tag:'Tag',pri:'Pri',msg:'Message',csv:'Export CSV',json:'Export JSON',
+  P:{1:'Critical',2:'Major',3:'Minor'},ST:{'UNACK':'ACTIVE · unacked','ACKED':'ACTIVE · acked','RTN-UNACK':'RETURNED · ack needed','RTN-ACK':'RETURNED'},
+  k_last10:'Alarms, last 10 min',k_peak:'Peak per 10 min',k_hour:'Average per hour',k_total:'Total since start',k_stand:'Standing alarms',k_stale:'Stale (> 30 min)',k_top:'Most frequent',k_chat:'Chattering (≥ 3 in 10 min)',
+  k_ok:'Acceptable (≤ 6 / h)',k_warn:'Manageable (≤ 12 / h)',k_bad:'Overloaded (> 12 / h)',flood:'ALARM FLOOD (> 10 in 10 min)',noflood:'No flood',goto:'click a row to open the equipment',sound:'Sound',expand:'Expand / collapse',left:'left',
+  ref:'Reference: EEMUA 191 / ISA-18.2 — ≤ 1 alarm per 10 min is the target, 10 in 10 min is a flood.'},
+ ar:{act:'نشطة',shf:'مخفاة مؤقتاً',his:'السجل',kpi:'المؤشرات',ackall:'إقرار الكل',ack:'إقرار',shelve:'إخفاء',unshelve:'إلغاء الإخفاء',min:'د',none:'لا توجد إنذارات',nosh:'لا توجد إنذارات مخفاة',
+  time:'الوقت',sim:'المحاكاة',ev:'الحدث',tag:'المعدة',pri:'الأولوية',msg:'الرسالة',csv:'تصدير CSV',json:'تصدير JSON',
+  P:{1:'حرجة',2:'رئيسية',3:'ثانوية'},ST:{'UNACK':'نشط · لم يُقَر','ACKED':'نشط · مُقَر','RTN-UNACK':'عاد لطبيعته · يحتاج إقراراً','RTN-ACK':'عاد لطبيعته'},
+  k_last10:'إنذارات آخر 10 دقائق',k_peak:'الذروة لكل 10 دقائق',k_hour:'المعدل بالساعة',k_total:'المجموع منذ البدء',k_stand:'الإنذارات القائمة',k_stale:'قديمة (> 30 د)',k_top:'الأكثر تكراراً',k_chat:'متذبذبة (≥ 3 في 10 د)',
+  k_ok:'مقبول (≤ 6 / ساعة)',k_warn:'قابل للإدارة (≤ 12 / ساعة)',k_bad:'مُرهِق (> 12 / ساعة)',flood:'فيضان إنذارات (> 10 في 10 د)',noflood:'لا يوجد فيضان',goto:'اضغط على صف لفتح المعدة',sound:'الصوت',expand:'تكبير / تصغير',left:'متبقي',
+  ref:'المرجع: EEMUA 191 / ISA-18.2 — الهدف ≤ 1 إنذار كل 10 دقائق، و10 في 10 دقائق تُعد فيضاناً.'}};
+const AE_={ACTIVE:['ACTIVE','نشط'],ACK:['ACK','إقرار'],RTN:['RTN','عودة'],CLEARED:['CLEARED','زال'],SHELVE:['SHELVE','إخفاء'],UNSHELVE:['UNSHELVE','إظهار'],ESCALATED:['ESCALATED','تصعيد'],OPERATOR:['OPERATOR','مشغّل'],SIS:['SIS','نظام السلامة'],FAULT:['FAULT','عطل'],INSTR:['INSTR','مدرّب'],TRAINING:['TRAINING','تدريب'],SESSION:['SESSION','جلسة']};
+const AT=k=>AT_[lang][k];
+let atab='act',afil={1:1,2:1,3:1},ashelfMin=15,aexp=false,abeep=false,alast='',actx=null;
+const PCOL={1:'#f85149',2:'#ff9b3d',3:'#e3b341'};
+function beep(pri){if(!abeep)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);
+ o.frequency.setValueAtTime(pri==1?880:660,t);o.frequency.setValueAtTime(pri==1?660:520,t+.14);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+ALM.onNew=s=>beep(s.pri);
+function almBuild(){
+ $('alm').innerHTML=`<div id="atb"><span id="atabs"></span><span class="sep"></span><span id="afil"></span><span class="sp"></span>
+  <button id="aack"></button><select id="ashf"><option value="5">5 ${AT('min')}</option><option value="15">15 ${AT('min')}</option><option value="60">60 ${AT('min')}</option></select>
+  <button id="abeep" title="${AT('sound')}">🔔</button><button id="aexp" title="${AT('expand')}">⤢</button></div><div id="abody"></div>`;
+ $('ashf').value=ashelfMin;alast='';
+ $('ashf').onchange=e=>{ashelfMin=+e.target.value};
+ $('aack').onclick=()=>{ALM.ackAll();ALM.op('ACK ALL');paintAlarms()};
+ $('abeep').onclick=()=>{abeep=!abeep;$('abeep').classList.toggle('on',abeep);if(abeep)beep(2)};
+ $('aexp').onclick=()=>{aexp=!aexp;$('app').style.setProperty('--ah',aexp?'46%':'170px');fit()};
+ $('atb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){atab=b.dataset.t;alast='';paintAlarms()}
+  if(b.dataset.p){afil[b.dataset.p]=afil[b.dataset.p]?0:1;alast='';paintAlarms()}});
+ $('abody').addEventListener('click',e=>{const b=e.target.closest('button[data-a]'),row=e.target.closest('[data-k]');
+  if(b){const k=b.dataset.k,a=b.dataset.a;if(a=='ack')ALM.ack(k);else if(a=='shf')ALM.shelve(k,ashelfMin);else if(a=='uns')ALM.unshelve(k);
+   else if(a=='csv'||a=='json'){const txt=a=='csv'?ALM.csv():ALM.json(),bl=new Blob([txt],{type:a=='csv'?'text/csv;charset=utf-8':'application/json'}),u=document.createElement('a');
+    u.href=URL.createObjectURL(bl);u.download='varnholt-alarms-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+a;u.click();setTimeout(()=>URL.revokeObjectURL(u.href),2000)}
+   paintAlarms();return}
+  if(row&&row.dataset.k&&E[(ALM.S[row.dataset.k]||{}).tag]){const o=E[ALM.S[row.dataset.k].tag];if(cur!=o.u)go(o.u);sel=o.tag;panel();paint()}});
+}
+function paintAlarms(){
+ if(!$('abody'))return;
+ const c=ALM.counts(),b=$('badge');
+ if(b){b.textContent='⚠ '+c.active;b.className=c.unack?'a':''}
+ $('atabs').innerHTML=[['act',AT('act')+' <b>'+c.active+'</b>'],['shf',AT('shf')+' <b>'+c.shelved+'</b>'],['his',AT('his')],['kpi',AT('kpi')]].map(([t,l])=>`<button data-t="${t}" class="${atab==t?'on':''}">${l}</button>`).join('');
+ $('afil').innerHTML=[1,2,3].map(p=>`<button data-p="${p}" class="pf p${p} ${afil[p]?'on':''}">P${p} <b>${c[p]}</b></button>`).join('');
+ $('aack').textContent=AT('ackall')+(c.unack?' ('+c.unack+')':'');
+ let h='';
+ const btn=(a,k,txt)=>`<button data-a="${a}" data-k="${k}">${txt}</button>`;
+ if(atab=='act'){
+  const L=ALM.list().filter(s=>afil[s.pri]);
+  h=L.length?L.map(s=>{const st=ALM.state(s);return `<div class="ar p${s.pri} ${st}" data-k="${s.key}"><span class="pb">P${s.pri}</span><span>${s.clock}</span><b>${s.tag}</b><span class="msg">${s.msg}</span><span class="n">${s.n>1?'×'+s.n:''}</span><span class="st">${AT('ST')[st]}</span><span class="bt">${s.ack?'':btn('ack',s.key,AT('ack'))}${btn('shf',s.key,AT('shelve')+' '+ashelfMin+AT('min'))}</span></div>`}).join(''):`<div class="mut">${AT('none')}</div>`}
+ else if(atab=='shf'){
+  const L=ALM.shelved();
+  h=L.length?L.map(s=>{const r=Math.ceil(ALM.remaining(s.key));return `<div class="ar p${s.pri} sh" data-k="${s.key}"><span class="pb">P${s.pri}</span><b>${s.tag}</b><span class="msg">${s.msg}</span><span class="st">${AT('left')} ${ALM.fmtSim(r)}</span><span class="bt">${btn('uns',s.key,AT('unshelve'))}</span></div>`}).join(''):`<div class="mut">${AT('nosh')}</div>`}
+ else if(atab=='his'){
+  const J=ALM.J.slice(-150).reverse();
+  h=`<div class="hx">${btn('csv','',AT('csv'))}${btn('json','',AT('json'))}<span class="mut">${ALM.J.length} / 3000</span></div>`+
+   J.map(j=>`<div class="ar hj ${j.type}"><span>${j.clock}</span><span class="mut">${ALM.fmtSim(j.sim)}</span><span class="ev">${AE_[j.type]?AE_[j.type][lang=='ar'?1:0]:j.type}</span><b>${j.tag}</b>${j.pri?`<span class="pb p${j.pri}">P${j.pri}</span>`:'<span></span>'}<span class="msg">${j.msg}</span></div>`).join('')}
+ else{
+  const K=ALM.kpi(),cl={ok:'k_ok',warn:'k_warn',bad:'k_bad'}[K.cls];
+  h=`<div class="kg"><div class="kc"><i>${AT('k_last10')}</i><b class="${K.flood?'bad':''}">${K.last10}</b><small>${K.flood?AT('flood'):AT('noflood')}</small></div>
+   <div class="kc"><i>${AT('k_peak')}</i><b>${K.peak10}</b></div>
+   <div class="kc"><i>${AT('k_hour')}</i><b class="${K.cls}">${K.perHour.toFixed(1)}</b><small>${AT(cl)}</small></div>
+   <div class="kc"><i>${AT('k_total')}</i><b>${K.total}</b></div>
+   <div class="kc"><i>${AT('k_stand')}</i><b>${K.standing}</b><small>${AT('k_stale')}: ${K.stale}</small></div>
+   <div class="kc wide"><i>${AT('k_top')}</i>${K.top.length?K.top.map(t=>`<span class="tp">${t.tag} <b>×${t.n}</b></span>`).join(''):'—'}</div>
+   <div class="kc wide"><i>${AT('k_chat')}</i>${K.chatter.length?K.chatter.map(k=>`<span class="tp bad">${k}</span>`).join(''):'—'}</div></div><div class="mut" style="margin-top:4px">${AT('ref')}</div>`}
+ if(h!==alast){const sc=$('abody').scrollTop;$('abody').innerHTML=h;$('abody').scrollTop=sc;alast=h}
+}
+
+/* ===== Trends, snapshots and reports (Stage 5) ===== */
+const TT_ = {
+  en: { trd: 'Trends', rpt: 'Reports', search: 'Search tag or variable…', pens: 'Pens', range: 'Range', pause: 'Pause', resume: 'Resume', norm: 'Normalize pens', snap: 'Snapshot', csv: 'CSV', maxp: 'Max 8 pens', noinfo: 'Select up to 8 channels on the left.',
+    min: 'min', cur: 'now', mn: 'min', mx: 'max', ev: 'Events', evA: 'Alarms', evO: 'Operator', trend: '📈 Trend', empty: 'No data yet',
+    shift: 'Shift handover report', operator: 'Operator', shiftn: 'Shift', day: 'Day', eve: 'Evening', night: 'Night', notes: 'Handover notes', genr: 'Download report (HTML)', prt: 'Print / Save as PDF', hcsv: 'Historian CSV', acsv: 'Alarm journal CSV', all: 'All channels', selp: 'Selected pens',
+    slabel: 'Snapshot label', stake: 'Take snapshot', snaps: 'Operating-point snapshots', bal: 'Material balance (live)', saved: 'Saved data (this browser only)', savenow: 'Save now', backup: 'Export backup (JSON)', restore: 'Import backup', clear: 'Clear saved data', confirmClear: 'Delete the saved journal, history, snapshots and training attempts from this browser?', lastsaved: 'Last saved', never: 'not saved yet', stnote: 'Autosave every 20 s. Saved: journal, 2 h history, snapshots, training attempts, controller tuning. Not saved: plant state, SIS bypass, faults.', imported: 'Backup imported',  none: 'No snapshots yet — take one before and after a disturbance, then compare.', cmp: 'Compare', del: 'Delete', A: 'A (before)', B: 'B (after)',
+    ch: 'Channel', chg: 'Change', stc: 'Equipment state changes', newa: 'New alarms', gone: 'Cleared alarms', nochg: 'No significant differences.',
+    rtitle: 'VARNHOLT Refinery — Shift Handover Report', gen: 'Generated', simrun: 'Simulated run time', status: 'Plant status', running: 'Running', stopped: 'Stopped', tripped: 'Tripped', notrun: 'Equipment not running', actal: 'Active alarms', shelvedal: 'Shelved alarms',
+    kpis: 'Alarm performance (EEMUA 191)', ctl: 'Controllers', keyv: 'Process values', trends: 'Trends (last 30 min)', opsl: 'Operator actions (latest)', evl: 'Alarm events (latest)', snl: 'Snapshots', tag: 'Tag', name: 'Name', state: 'State', pri: 'Pri', msg: 'Message', time: 'Time', mode: 'Mode',
+    k1: 'Alarms in last 10 min', k2: 'Peak per 10 min', k3: 'Average per hour', k4: 'Total since start', k5: 'Standing alarms', yes: 'yes', no: 'no', flood: 'Alarm flood' },
+  ar: { trd: 'الاتجاهات', rpt: 'التقارير', search: 'ابحث عن معدة أو متغير…', pens: 'الأقلام', range: 'المدى', pause: 'إيقاف مؤقت', resume: 'استئناف', norm: 'توحيد المقياس', snap: 'لقطة', csv: 'CSV', maxp: 'الحد الأقصى 8 أقلام', noinfo: 'اختر حتى 8 قنوات من القائمة.',
+    min: 'د', cur: 'الآن', mn: 'أدنى', mx: 'أعلى', ev: 'الأحداث', evA: 'الإنذارات', evO: 'المشغّل', trend: '📈 الاتجاه', empty: 'لا توجد بيانات بعد',
+    shift: 'تقرير تسليم المناوبة', operator: 'المشغّل', shiftn: 'المناوبة', day: 'صباحية', eve: 'مسائية', night: 'ليلية', notes: 'ملاحظات التسليم', genr: 'تنزيل التقرير (HTML)', prt: 'طباعة / حفظ PDF', hcsv: 'بيانات الأرشيف CSV', acsv: 'سجل الإنذارات CSV', all: 'كل القنوات', selp: 'الأقلام المختارة',
+    slabel: 'اسم اللقطة', stake: 'التقاط لقطة', snaps: 'لقطات نقطة التشغيل', bal: 'الموازنة المادية (مباشرة)', saved: 'البيانات المحفوظة (في هذا المتصفح فقط)', savenow: 'حفظ الآن', backup: 'تصدير نسخة احتياطية (JSON)', restore: 'استيراد نسخة احتياطية', clear: 'مسح البيانات المحفوظة', confirmClear: 'حذف السجل والأرشيف واللقطات ومحاولات التدريب المحفوظة من هذا المتصفح؟', lastsaved: 'آخر حفظ', never: 'لم يُحفظ بعد', stnote: 'حفظ تلقائي كل 20 ثانية. يُحفظ: السجل، أرشيف ساعتين، اللقطات، محاولات التدريب، ضبط المتحكمات. لا يُحفظ: حالة المحطة، تجاوز SIS، الأعطال.', imported: 'تم استيراد النسخة',  none: 'لا توجد لقطات — التقط واحدة قبل اضطراب وأخرى بعده ثم قارن.', cmp: 'مقارنة', del: 'حذف', A: 'A (قبل)', B: 'B (بعد)',
+    ch: 'القناة', chg: 'التغيّر', stc: 'تغيّر حالات المعدات', newa: 'إنذارات جديدة', gone: 'إنذارات زالت', nochg: 'لا فروق مهمة.',
+    rtitle: 'مصفاة VARNHOLT — تقرير تسليم المناوبة', gen: 'أُنشئ', simrun: 'زمن التشغيل المحاكى', status: 'حالة المحطة', running: 'يعمل', stopped: 'متوقف', tripped: 'متعثّر', notrun: 'معدات غير عاملة', actal: 'الإنذارات النشطة', shelvedal: 'الإنذارات المخفاة',
+    kpis: 'أداء الإنذارات (EEMUA 191)', ctl: 'المتحكمات', keyv: 'قيم العملية', trends: 'الاتجاهات (آخر 30 دقيقة)', opsl: 'إجراءات المشغّل (الأحدث)', evl: 'أحداث الإنذارات (الأحدث)', snl: 'اللقطات', tag: 'المعدة', name: 'الاسم', state: 'الحالة', pri: 'الأولوية', msg: 'الرسالة', time: 'الوقت', mode: 'الوضع',
+    k1: 'إنذارات آخر 10 دقائق', k2: 'الذروة لكل 10 دقائق', k3: 'المعدل بالساعة', k4: 'المجموع منذ البدء', k5: 'الإنذارات القائمة', yes: 'نعم', no: 'لا', flood: 'فيضان إنذارات' }
+};
+const TX = k => TT_[lang][k];
+const PCOLS = ['#58a6ff', '#f0883e', '#3fb950', '#d2a8ff', '#ff7b72', '#e3b341', '#79c0ff', '#a5d6ff'];
+let pens = ['CRUDE.F', 'F-1001.T', 'V-1001.L', 'V-1001.P'], trRange = 900, trPaused = false, trNorm = true, trCursor = null, trQuery = '', trLastN = -1, trA = null, trB = null;
+/* small UI preferences kept in localStorage */
+const PREF = (() => { let p = {}; try { p = JSON.parse(localStorage.getItem('vh-prefs') || '{}') } catch (e) { } return { get: (k, d) => p[k] === undefined ? d : p[k], set(k, v) { p[k] = v; try { localStorage.setItem('vh-prefs', JSON.stringify(p)) } catch (e) { } } } })();
+pens = PREF.get('pens', pens).filter(k => HIST.CH[k]); trRange = PREF.get('range', trRange); trNorm = PREF.get('norm', trNorm);
+const fmtV = (v, d) => Number.isNaN(v) || v === undefined ? '—' : (+v).toFixed(d);
+const mmss = s => ALM.fmtSim(s);
+function download(name, text, mime) { const u = document.createElement('a'); u.href = URL.createObjectURL(new Blob([text], { type: mime })); u.download = name; u.click(); setTimeout(() => URL.revokeObjectURL(u.href), 2000); }
+const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+const chName = k => { const c = HIST.CH[k]; return c ? HIST.label(c, lang == 'ar') : k; };
+const eqName = c => (E[c.tag] ? E[c.tag].name : '');
+
+/* ---- view switching ---- */
+function trendBtn(o) { return HIST.channels().some(c => c.tag === o.tag) ? `<button id="totrend" class="tb">${TX('trend')}</button>` : ''; }
+function trendBind(o) { const b = document.getElementById('totrend'); if (b) b.onclick = () => { pens = HIST.channels().filter(c => c.tag === o.tag).map(c => c.name).slice(0, 4); trLastN = -1; go('trd') } }
+function trendRender() { const v = $('trv'); v.innerHTML = ''; if (cur == 'trd') trendBuild(); else if (cur == 'trn') trainRender(); else rptBuild(); }
+function trendResize() { if (cur == 'trd') { trLastN = -1; drawTrend() } }
+
+/* ---- trends ---- */
+function trendBuild() {
+  $('trv').innerHTML = `<div class="trw"><div class="trl"><input id="trq" placeholder="${TX('search')}" value="${trQuery}"><div class="tt">${TX('pens')} <span id="trcnt"></span></div><div id="trchips"></div><div id="trlist"></div></div>
+   <div class="trm"><div class="trt"><label>${TX('range')} <select id="trr">${[2, 5, 15, 30, 60, 120].map(m => `<option value="${m * 60}"${trRange == m * 60 ? ' selected' : ''}>${m} ${TX('min')}</option>`).join('')}</select></label>
+   <button id="trp">${trPaused ? TX('resume') : TX('pause')}</button><label><input type="checkbox" id="trn"${trNorm ? ' checked' : ''}> ${TX('norm')}</label><span class="sp"></span><button id="trs">📷 ${TX('snap')}</button><button id="trcsv">⬇ ${TX('csv')}</button></div>
+   <canvas id="trc"></canvas><div id="trinfo"></div></div></div>`;
+  $('trq').oninput = e => { trQuery = e.target.value; trList() };
+  $('trr').onchange = e => { trRange = +e.target.value; PREF.set('range', trRange); trLastN = -1; drawTrend() };
+  $('trp').onclick = e => { trPaused = !trPaused; e.target.textContent = trPaused ? TX('resume') : TX('pause'); trLastN = -1; drawTrend() };
+  $('trn').onchange = e => { trNorm = e.target.checked; PREF.set('norm', trNorm); trLastN = -1; drawTrend() };
+  $('trs').onclick = () => { HIST.snapshot('Trend snapshot'); $('trs').textContent = '✓ ' + TX('snap'); setTimeout(() => { if ($('trs')) $('trs').textContent = '📷 ' + TX('snap') }, 1200) };
+  $('trcsv').onclick = () => download('varnholt-trend-' + stamp() + '.csv', HIST.csv(pens, trRange), 'text/csv;charset=utf-8');
+  const cv = $('trc'); cv.onmousemove = e => { trCursor = e.offsetX; trLastN = -1; drawTrend() }; cv.onmouseleave = () => { trCursor = null; trLastN = -1; drawTrend() };
+  $('trlist').onchange = e => { const k = e.target.dataset.ch; if (!k) return; const i = pens.indexOf(k); if (i >= 0) pens.splice(i, 1); else if (pens.length < 8) pens.push(k); else e.target.checked = false; trChips(); trSavePens(); trLastN = -1; drawTrend() };
+  trList(); trChips(); trLastN = -1; drawTrend();
+}
+function trSavePens() { PREF.set('pens', pens) }
+function trList() {
+  const q = trQuery.toLowerCase(), L = HIST.channels().filter(c => !q || (chName(c.name) + ' ' + eqName(c) + ' ' + c.unit).toLowerCase().includes(q)).slice(0, 220);
+  $('trlist').innerHTML = L.map(c => `<label title="${eqName(c)}"><input type="checkbox" data-ch="${c.name}"${pens.includes(c.name) ? ' checked' : ''}> ${chName(c.name)} <i>${c.unit}</i></label>`).join('');
+}
+function trChips() { $('trcnt').textContent = pens.length + '/8'; $('trchips').innerHTML = pens.map((k, i) => `<span class="chip" style="border-color:${PCOLS[i]}"><b style="background:${PCOLS[i]}"></b>${chName(k)}<button data-x="${k}">×</button></span>`).join('');
+  $('trchips').onclick = e => { const k = e.target.dataset.x; if (!k) return; pens.splice(pens.indexOf(k), 1); trChips(); trList(); trSavePens(); trLastN = -1; drawTrend() } }
+function trendPaint() { if (cur != 'trd' || trPaused) return; if (HIST.n !== trLastN) drawTrend() }
+function drawTrend() {
+  const c = $('trc'); if (!c) return; const dpr = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
+  c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); trLastN = HIST.n;
+  const ML = 52, MR = 12, MT = 10, MB = 52, pw = W - ML - MR, ph = H - MT - MB, tEnd = HIST.simT, t0 = tEnd - trRange;
+  g.fillStyle = '#0c1117'; g.fillRect(0, 0, W, H); g.font = '11px Consolas,monospace'; g.textBaseline = 'middle';
+  const X = t => ML + (t - t0) / trRange * pw;
+  g.strokeStyle = '#21262d'; g.fillStyle = '#8b949e'; g.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) { const x = ML + pw * i / 5; g.beginPath(); g.moveTo(x, MT); g.lineTo(x, MT + ph); g.stroke(); g.textAlign = 'center'; g.fillText(i == 5 ? TX('cur') : '-' + Math.round(trRange * (5 - i) / 5 / 60 * 10) / 10 + TX('min'), x, MT + ph + 10) }
+  for (let i = 0; i <= 4; i++) { const y = MT + ph * i / 4; g.beginPath(); g.moveTo(ML, y); g.lineTo(ML + pw, y); g.stroke() }
+  const S = pens.map(k => HIST.series(k, trRange)), units = [...new Set(pens.map(k => HIST.CH[k].unit))], shared = !trNorm && units.length == 1;
+  let gmn = Infinity, gmx = -Infinity;
+  if (shared) S.forEach(s => s.v.forEach(v => { if (!Number.isNaN(v)) { gmn = Math.min(gmn, v); gmx = Math.max(gmx, v) } }));
+  /* per-pen scale: at least 15 % of the mean (and a floor per kind) so that measurement noise is not blown up to full scale */
+  const FLOOR = { T: 10, P: .02, L: 10, F: 5, OP: 10, PV: 1, SP: 1 };
+  const rng = (s, kind) => { let mn = Infinity, mx = -Infinity; s.v.forEach(v => { if (!Number.isNaN(v)) { mn = Math.min(mn, v); mx = Math.max(mx, v) } }); if (!isFinite(mn)) return [0, 1];
+    const mean = (mn + mx) / 2, ms = Math.max(Math.abs(mean) * .15, FLOOR[kind] || 1); if (mx - mn < ms) { mn = mean - ms / 2; mx = mean + ms / 2 } const p = (mx - mn) * .06; return [mn - p, mx + p] };
+  if (shared) { if (!isFinite(gmn)) { gmn = 0; gmx = 1 } const p = (gmx - gmn) * .08 || Math.max(Math.abs(gmn) * .02, .5); gmn -= p; gmx += p; g.textAlign = 'right'; g.fillStyle = '#8b949e'; for (let i = 0; i <= 4; i++) g.fillText((gmx - (gmx - gmn) * i / 4).toFixed(Math.abs(gmx) < 10 ? 2 : 1), ML - 6, MT + ph * i / 4) }
+  else { g.textAlign = 'right'; g.fillStyle = '#8b949e'; ['100%', '75%', '50%', '25%', '0%'].forEach((t, i) => g.fillText(t, ML - 6, MT + ph * i / 4)) }
+  const info = [];
+  S.forEach((s, i) => {
+    const [mn, mx] = shared ? [gmn, gmx] : rng(s, HIST.CH[pens[i]].kind); g.strokeStyle = PCOLS[i]; g.lineWidth = 1.6; g.beginPath(); let pen = false;
+    s.t.forEach((t, j) => { const v = s.v[j]; if (Number.isNaN(v)) { pen = false; return } const x = X(t), y = MT + ph * (1 - (v - mn) / (mx - mn)); if (pen) g.lineTo(x, y); else { g.moveTo(x, y); pen = true } }); g.stroke();
+    const k = pens[i], ch = HIST.CH[k], vv = s.v.filter(v => !Number.isNaN(v));
+    info.push({ k, i, cur: s.v.length ? s.v[s.v.length - 1] : NaN, mn: vv.length ? Math.min(...vv) : NaN, mx: vv.length ? Math.max(...vv) : NaN, ch, s });
+  });
+  if (!pens.length) { g.fillStyle = '#8b949e'; g.textAlign = 'center'; g.fillText(TX('noinfo'), ML + pw / 2, MT + ph / 2) }
+  else if (!S[0].t.length) { g.fillStyle = '#8b949e'; g.textAlign = 'center'; g.fillText(TX('empty'), ML + pw / 2, MT + ph / 2) }
+  // event strip: alarms (triangles, by priority) and operator actions (blue ticks)
+  const ys = MT + ph + 24, PC = { 1: '#f85149', 2: '#ff9b3d', 3: '#e3b341' }; g.textAlign = 'left'; g.fillStyle = '#8b949e'; g.fillText(TX('evA'), 2, ys + 4); g.fillText(TX('evO'), 2, ys + 18);
+  const evs = ALM.J.filter(j => j.sim >= t0 && j.sim <= tEnd && (j.type == 'ACTIVE' || j.type == 'OPERATOR'));
+  evs.forEach(j => { const x = X(j.sim); if (j.type == 'ACTIVE') { g.fillStyle = PC[j.pri] || '#f85149'; g.beginPath(); g.moveTo(x, ys - 2); g.lineTo(x - 4, ys + 8); g.lineTo(x + 4, ys + 8); g.fill(); g.strokeStyle = PC[j.pri] + '55'; g.beginPath(); g.moveTo(x, MT); g.lineTo(x, MT + ph); g.stroke() } else { g.strokeStyle = '#58a6ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, ys + 12); g.lineTo(x, ys + 24); g.stroke(); g.lineWidth = 1 } });
+  // cursor
+  let cinfo = '';
+  if (trCursor !== null && trCursor >= ML && trCursor <= ML + pw && S.length && S[0].t.length) {
+    const tc = t0 + (trCursor - ML) / pw * trRange; g.strokeStyle = '#c9d1d9'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(trCursor, MT); g.lineTo(trCursor, MT + ph); g.stroke(); g.setLineDash([]);
+    info.forEach(o => { const s = o.s; let bi = 0, bd = 1e9; s.t.forEach((t, j) => { const d = Math.abs(t - tc); if (d < bd) { bd = d; bi = j } }); o.at = s.v[bi]; });
+    const near = evs.map(j => ({ j, d: Math.abs(j.sim - tc) })).sort((a, b) => a.d - b.d)[0];
+    cinfo = `<span class="cu">-${mmss(Math.max(0, tEnd - tc))}</span>` + (near && near.d < trRange / 40 ? ` <span class="ce">${near.j.type == 'OPERATOR' ? '▌' : '▲'} ${near.j.tag ? near.j.tag + ' ' : ''}${near.j.msg}</span>` : '');
+  }
+  $('trinfo').innerHTML = (cinfo ? `<div>${cinfo}</div>` : '') + info.map(o => `<span class="lg"><b style="background:${PCOLS[o.i]}"></b>${chName(o.k)} <u>${fmtV(trCursor !== null && o.at !== undefined ? o.at : o.cur, o.ch.dec)} ${o.ch.unit}</u> <i>[${fmtV(o.mn, o.ch.dec)} … ${fmtV(o.mx, o.ch.dec)}]</i></span>`).join('');
+}
+
+/* ---- reports & snapshots ---- */
+function rptBuild() {
+  $('trv').innerHTML = `<div class="rpw"><div class="rpc"><h3>${TX('shift')}</h3>
+   <label>${TX('operator')}<input id="rpop" value="${esc(PREF.get('operator', ''))}"></label><label>${TX('shiftn')}<select id="rpsh"><option>${TX('day')}</option><option>${TX('eve')}</option><option>${TX('night')}</option></select></label>
+   <label>${TX('notes')}<textarea id="rpnt" rows="5">${esc(PREF.get('notes', ''))}</textarea></label>
+   <div class="rb"><button id="rpg">⬇ ${TX('genr')}</button><button id="rpp">🖨 ${TX('prt')}</button></div>
+   <h3>${TX('hcsv')} / ${TX('acsv')}</h3><label>${TX('range')}<select id="rpr">${[5, 15, 30, 60, 120].map(m => `<option value="${m * 60}"${m == 60 ? ' selected' : ''}>${m} ${TX('min')}</option>`).join('')}</select></label>
+   <label><select id="rpw"><option value="all">${TX('all')}</option><option value="pens">${TX('selp')} (${pens.length})</option></select></label>
+   <div class="rb"><button id="rph">⬇ ${TX('hcsv')}</button><button id="rpa">⬇ ${TX('acsv')}</button></div>
+   <h3>${TX('saved')}</h3><div class="mut" id="stinfo"></div><div class="mut">${TX('stnote')}</div>
+   <div class="rb"><button id="stsave">💾 ${TX('savenow')}</button><button id="stexp">⬇ ${TX('backup')}</button><button id="stimpb">⬆ ${TX('restore')}</button><input type="file" id="stimp" accept=".json,application/json" hidden><button id="stclr" class="danger">🗑 ${TX('clear')}</button></div></div>
+   <div class="rpc"><h3>${TX('bal')}</h3><div id="rpbal"></div><h3>${TX('snaps')}</h3><div class="rb"><input id="rpsl" placeholder="${TX('slabel')}"><button id="rpst">📷 ${TX('stake')}</button></div><div id="rpsn"></div>
+   <div class="rb" id="rpcb"><label>${TX('A')}<select id="rpA"></select></label><label>${TX('B')}<select id="rpB"></select></label><button id="rpcmp">${TX('cmp')}</button></div><div id="rpdiff"></div></div></div>`;
+  $('rpg').onclick = () => download('varnholt-shift-report-' + stamp() + '.html', buildReport(rptOpts()), 'text/html;charset=utf-8');
+  $('rpp').onclick = () => { const w = window.open('', '_blank'); if (!w) return; w.document.open(); w.document.write(buildReport(rptOpts())); w.document.close(); w.onload = () => w.print(); setTimeout(() => { try { w.print() } catch (e) { } }, 600) };
+  $('rph').onclick = () => download('varnholt-historian-' + stamp() + '.csv', HIST.csv($('rpw').value == 'pens' ? pens : null, +$('rpr').value), 'text/csv;charset=utf-8');
+  $('rpa').onclick = () => download('varnholt-alarms-' + stamp() + '.csv', ALM.csv(), 'text/csv;charset=utf-8');
+  $('rpst').onclick = () => { HIST.snapshot($('rpsl').value.trim() || 'Snapshot'); $('rpsl').value = ''; rptSnaps() };
+  $('rpcmp').onclick = () => { trA = +$('rpA').value; trB = +$('rpB').value; rptDiff() };
+  $('rpop').oninput = e => PREF.set('operator', e.target.value); $('rpnt').oninput = e => PREF.set('notes', e.target.value); $('rpsh').value = PREF.get('shift', $('rpsh').value); $('rpsh').onchange = e => PREF.set('shift', e.target.value);
+  stInfo(); $('stsave').onclick = async () => { await STORE.save(true); stInfo() };
+  $('stexp').onclick = () => download('varnholt-backup-' + stamp() + '.json', STORE.exportJSON(), 'application/json');
+  $('stimpb').onclick = () => $('stimp').click();
+  $('stimp').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const i = STORE.importJSON(await f.text()); await STORE.save(true); rptSnaps(); stInfo(TX('imported') + ': ' + i.events + ' / ' + i.snapshots) } catch (x) { stInfo('✗ ' + x.message) } e.target.value = '' };
+  $('stclr').onclick = async () => { if (confirm(TX('confirmClear'))) { await STORE.clear(); stInfo() } };
+  rptBal(); rptSnaps(); rptDiff();
+}
+async function stInfo(msg) { const el = $('stinfo'); if (!el) return; const u = await STORE.usage(); el.textContent = (msg ? msg + ' · ' : '') + TX('lastsaved') + ': ' + (STORE.lastSaved ? new Date(STORE.lastSaved).toLocaleTimeString('en-GB') : TX('never')) + (u ? ' · ≈ ' + (u / 1048576).toFixed(1) + ' MB' : ''); }
+const rptOpts = () => ({ operator: ($('rpop') || {}).value || '', shift: ($('rpsh') || {}).value || '', notes: ($('rpnt') || {}).value || '' });
+function rptSnaps() {
+  const S = HIST.snaps; $('rpsn').innerHTML = S.length ? S.map(s => `<div class="sn"><b>#${s.id}</b> ${s.label} <i>${s.clock} · ${mmss(s.sim)}</i> <span>${s.alarms.length} ⚠</span><button data-d="${s.id}">${TX('del')}</button></div>`).join('') : `<div class="mut">${TX('none')}</div>`;
+  $('rpsn').onclick = e => { const id = +e.target.dataset.d; if (id) { HIST.del(id); rptSnaps() } };
+  const opt = S.map(s => `<option value="${s.id}">#${s.id} ${s.label}</option>`).join(''); $('rpA').innerHTML = opt; $('rpB').innerHTML = opt;
+  if (S.length > 1) { $('rpA').value = trA && S.some(s => s.id == trA) ? trA : S[S.length - 2].id; $('rpB').value = trB && S.some(s => s.id == trB) ? trB : S[S.length - 1].id }
+  $('rpcb').style.display = S.length > 1 ? 'flex' : 'none';
+}
+function rptDiff() {
+  const a = HIST.snaps.find(s => s.id == trA), b = HIST.snaps.find(s => s.id == trB); if (!a || !b) { $('rpdiff').innerHTML = ''; return }
+  const d = HIST.diff(a, b), N = k => chName(k), U = k => (HIST.CH[k] || {}).unit || '', Dc = k => (HIST.CH[k] || {}).dec ?? 1;
+  $('rpdiff').innerHTML = `<div class="mut">#${a.id} → #${b.id} · Δt ${mmss(d.dt)}</div>` +
+    (d.rows.length ? `<table class="dt"><tr><th>${TX('ch')}</th><th>A</th><th>B</th><th>${TX('chg')}</th></tr>${d.rows.slice(0, 25).map(r => `<tr><td>${N(r.ch)}</td><td>${fmtV(r.a, Dc(r.ch))}</td><td>${fmtV(r.b, Dc(r.ch))} ${U(r.ch)}</td><td class="${r.d > 0 ? 'up' : 'dn'}">${r.d > 0 ? '▲' : '▼'} ${Math.abs(r.rel * 100).toFixed(1)} %</td></tr>`).join('')}</table>` : `<div class="mut">${TX('nochg')}</div>`) +
+    (d.states.length ? `<h4>${TX('stc')}</h4>` + d.states.map(s => `<div class="sc">${s.tag}: ${s.from} → <b>${s.to}</b></div>`).join('') : '') +
+    (d.newAlarms.length ? `<h4>${TX('newa')}</h4>` + d.newAlarms.map(x => `<div class="sc">P${x.pri} ${x.tag} — ${x.msg}</div>`).join('') : '') +
+    (d.goneAlarms.length ? `<h4>${TX('gone')}</h4>` + d.goneAlarms.map(x => `<div class="sc">P${x.pri} ${x.tag} — ${x.msg}</div>`).join('') : '');
+}
+
+/* ---- shift handover report (self-contained HTML; printable to PDF) ---- */
+function spark(ch, secs, w = 250, h = 54) {
+  const s = HIST.series(ch, secs), v = s.v.filter(x => !Number.isNaN(x)); if (v.length < 2) return '';
+  const mn = Math.min(...v), mx = Math.max(...v), r = (mx - mn) || 1, t0 = s.t[0], tt = (s.t[s.t.length - 1] - t0) || 1, c = HIST.CH[ch];
+  const pts = s.t.map((t, i) => Number.isNaN(s.v[i]) ? null : ((t - t0) / tt * w).toFixed(1) + ',' + (h - 4 - (s.v[i] - mn) / r * (h - 8)).toFixed(1)).filter(Boolean).join(' ');
+  return `<div class="sp"><b>${chName(ch)}</b><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="${pts}"/></svg><i>${fmtV(mn, c.dec)} … ${fmtV(mx, c.dec)} ${c.unit} · ${TX('cur')}: ${fmtV(v[v.length - 1], c.dec)}</i></div>`;
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function buildReport(o) {
+  const ar = lang == 'ar', K = ALM.kpi(), C = ALM.counts(), now = new Date(), all = Object.values(E);
+  const stOf = e => !e.on ? 'off' : (e.pass || e.psv) ? 'run' : 'trip', cnt = { run: 0, off: 0, trip: 0 }; all.forEach(e => cnt[stOf(e)]++);
+  const bad = all.filter(e => stOf(e) != 'run'), STN = { run: TX('running'), off: TX('stopped'), trip: TX('tripped') };
+  const tbl = (head, rows) => `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>`;
+  const alRows = ALM.list().map(a => `<tr><td>P${a.pri}</td><td>${a.clock}</td><td>${esc(a.tag)}</td><td>${esc(a.msg)}</td><td>${esc(a.n > 1 ? '×' + a.n : '')} ${esc(ALM.state(a))}</td></tr>`);
+  const shRows = ALM.shelved().map(a => `<tr><td>P${a.pri}</td><td></td><td>${esc(a.tag)}</td><td>${esc(a.msg)}</td><td>${mmss(ALM.remaining(a.key))}</td></tr>`);
+  const ctlRows = LOOPS.map(L => `<tr><td>${L.id}</td><td>${esc(L.name[ar ? 1 : 0])}</td><td>${L.pv.toFixed(L.dec)} ${L.eu}</td><td>${L.sp.toFixed(L.dec)}</td><td>${L.op.toFixed(1)} %</td><td>${L.mode}</td></tr>`);
+  const keyRows = HIST.channels().filter(c => ['T', 'P', 'L'].includes(c.kind)).map(c => `<tr><td>${esc(c.tag)}</td><td>${esc(eqName(c))}</td><td>${HIST.KIND[c.kind][ar ? 1 : 0]}</td><td>${fmtV(HIST.last(c.name), c.dec)} ${c.unit}</td></tr>`);
+  const ops = ALM.J.filter(j => j.type == 'OPERATOR').slice(-40).reverse().map(j => `<tr><td>${j.clock}</td><td>${mmss(j.sim)}</td><td>${esc(j.tag)}</td><td>${esc(j.msg)}</td></tr>`);
+  const evs = ALM.J.filter(j => j.type != 'OPERATOR').slice(-40).reverse().map(j => `<tr><td>${j.clock}</td><td>${mmss(j.sim)}</td><td>${j.type}</td><td>${esc(j.tag)}</td><td>${j.pri ? 'P' + j.pri : ''}</td><td>${esc(j.msg)}</td></tr>`);
+  const sn = HIST.snaps.map(s => `<tr><td>#${s.id}</td><td>${esc(s.label)}</td><td>${s.clock}</td><td>${mmss(s.sim)}</td><td>${s.alarms.length}</td><td>${s.trip.length + s.off.length}</td></tr>`);
+  const sparks = ['CRUDE.F', 'FIC-1101.PV', 'TIC-1102.PV', 'LIC-1103.PV', 'PIC-1104.PV', 'T-1001.T', 'V-1001.P', 'TK-6001.L'].map(k => spark(k, 1800)).join('');
+  const css = `body{font:13px 'Segoe UI',Tahoma,Arial,sans-serif;color:#1f2328;max-width:980px;margin:20px auto;padding:0 16px}h1{font-size:20px;border-bottom:3px solid #1f6feb;padding-bottom:6px}h2{font-size:15px;margin:18px 0 6px;color:#0b3d91}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #d0d7de;padding:3px 6px;text-align:start}th{background:#eaeef2}.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.meta div{background:#f6f8fa;border:1px solid #d0d7de;padding:4px 8px;border-radius:4px}
+.meta b{display:block;font-size:16px}.sp{display:inline-block;margin:4px 10px 4px 0;vertical-align:top}.sp svg{display:block;background:#f6f8fa;border:1px solid #d0d7de}.sp i{font-size:11px;color:#57606a;font-style:normal}.notes{white-space:pre-wrap;border:1px solid #d0d7de;padding:8px;min-height:50px;border-radius:4px}
+.bad{color:#cf222e;font-weight:600}@media print{body{margin:0;max-width:none}h2{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}}`;
+  return `<!DOCTYPE html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${TX('rtitle')}</title><style>${css}</style></head><body>
+<h1>${TX('rtitle')}</h1>
+<div class="meta"><div>${TX('gen')}<b>${now.toLocaleString('en-GB')}</b></div><div>${TX('operator')} / ${TX('shiftn')}<b>${esc(o.operator) || '—'} · ${esc(o.shift)}</b></div><div>${TX('simrun')}<b>${mmss(ALM.simT)}</b></div><div>${TX('actal')}<b class="${C.active ? 'bad' : ''}">${C.active} (P1 ${C[1]} · P2 ${C[2]} · P3 ${C[3]})</b></div></div>
+<h2>${TX('notes')}</h2><div class="notes">${esc(o.notes) || '—'}</div>
+<h2>${TX('status')}</h2><div>${TX('running')}: <b>${cnt.run}</b> · ${TX('stopped')}: <b>${cnt.off}</b> · ${TX('tripped')}: <b class="${cnt.trip ? 'bad' : ''}">${cnt.trip}</b> / ${all.length} · Crude: <b>${(50 * QF).toFixed(1)} t/h</b></div>
+${bad.length ? `<h2>${TX('notrun')}</h2>${tbl([TX('tag'), TX('name'), TX('state')], bad.map(e => `<tr><td>${e.tag}</td><td>${esc(e.name)}</td><td class="bad">${STN[stOf(e)]}</td></tr>`))}` : ''}
+<h2>${TX('actal')}</h2>${alRows.length ? tbl([TX('pri'), TX('time'), TX('tag'), TX('msg'), TX('state')], alRows) : '—'}
+${shRows.length ? `<h2>${TX('shelvedal')}</h2>${tbl([TX('pri'), '', TX('tag'), TX('msg'), '⏳'], shRows)}` : ''}
+<h2>${TX('kpis')}</h2><div class="meta"><div>${TX('k1')}<b>${K.last10}</b>${K.flood ? TX('flood') : ''}</div><div>${TX('k2')}<b>${K.peak10}</b></div><div>${TX('k3')}<b>${K.perHour.toFixed(1)}</b></div><div>${TX('k4')}<b>${K.total}</b> · ${TX('k5')}: ${K.standing}</div></div>
+<h2>${TX('bal')}</h2>${balHTML('')}
+<h2>${TX('ctl')}</h2>${tbl([TX('tag'), TX('name'), 'PV', 'SP', 'OP', TX('mode')], ctlRows)}
+<h2>${TX('trends')}</h2>${sparks || '—'}
+<h2>${TX('keyv')}</h2>${tbl([TX('tag'), TX('name'), '', ''], keyRows)}
+<h2>${TX('opsl')}</h2>${ops.length ? tbl([TX('time'), 'sim', TX('tag'), TX('msg')], ops) : '—'}
+<h2>${TX('evl')}</h2>${evs.length ? tbl([TX('time'), 'sim', '', TX('tag'), TX('pri'), TX('msg')], evs) : '—'}
+${sn.length ? `<h2>${TX('snl')}</h2>${tbl(['#', '', TX('time'), 'sim', '⚠', '■'], sn)}` : ''}
+</body></html>`;
+}
+
+/* ===== Training UI (Stage 7) ===== */
+const TZ_ = {
+  en: { trn: 'Training', sc: 'Scenarios', ins: 'Instructor', sis: 'Safety C&E', deb: 'Debrief', level: 'Level', limit: 'Time limit', obj: 'objectives', start: 'Start', end: 'End session', hint: 'Hint', hints: 'hints used', elapsed: 'Elapsed', score: 'Score',
+    done: 'done', late: 'late (half)', open: 'open', exp: 'missed', kept: 'kept', broken: 'violated', run: 'Run', pause: 'Pause', speed: 'Speed', step: 'Step +10 s', paused: 'PAUSED', ftype: 'Fault type', ftarget: 'Target', inject: 'Inject fault', clr: 'Clear', clrall: 'Clear all faults', nofault: 'No active faults.',
+    sisOn: 'SIS enabled', cause: 'Cause', effects: 'Effects (tripped equipment)', status: 'Status', normal: 'Normal', pending: 'Pending', latched: 'TRIPPED (latched)', bypass: 'Bypassed', reset: 'Reset', byp: 'Bypass', press: 'Press', confirm: 'Activate this emergency shutdown?', denied: 'Cannot start: SIS trip is latched — reset it first (Training → Safety C&E): ',
+    noses: 'No session yet — start a scenario.', grade: 'Grade', events: 'Timeline', hist: 'Attempts', exp1: 'Download debrief (HTML)', exp2: 'JSON', tm: 'Time', ev: 'Event', pts: 'Points', ob: 'Objective', res: 'Result', lv: ['Basic', 'Intermediate', 'Advanced'],
+    note: 'Instructor tools are available to everyone in this build (no access control).', conv: 'Objectives encode an educational operating convention for this training plant, not a site procedure.', none: 'none', running: 'Running', ended: 'Ended', aborted: 'Aborted', fl: 'Faults', sisn: 'SIS: trip set-points are training conventions (not a SIL design). Trips are latched: reset only after the cause has cleared.' },
+  ar: { trn: 'التدريب', sc: 'السيناريوهات', ins: 'المدرّب', sis: 'السبب والأثر', deb: 'الملخص', level: 'المستوى', limit: 'الحد الزمني', obj: 'أهداف', start: 'ابدأ', end: 'إنهاء الجلسة', hint: 'تلميح', hints: 'تلميحات مستخدمة', elapsed: 'المنقضي', score: 'الدرجة',
+    done: 'أُنجز', late: 'متأخر (نصف الدرجة)', open: 'مفتوح', exp: 'فات', kept: 'محفوظ', broken: 'مخالَف', run: 'تشغيل', pause: 'إيقاف مؤقت', speed: 'السرعة', step: 'تقدّم 10 ث', paused: 'متوقف مؤقتاً', ftype: 'نوع العطل', ftarget: 'الهدف', inject: 'حقن العطل', clr: 'إزالة', clrall: 'إزالة كل الأعطال', nofault: 'لا توجد أعطال نشطة.',
+    sisOn: 'نظام السلامة مفعّل', cause: 'السبب', effects: 'الأثر (معدات تُفصل)', status: 'الحالة', normal: 'طبيعي', pending: 'قيد التحقق', latched: 'فُصل (مُغلَّق)', bypass: 'متجاوَز', reset: 'إعادة ضبط', byp: 'تجاوز', press: 'ضغط', confirm: 'تفعيل هذا الإيقاف الطارئ؟', denied: 'لا يمكن التشغيل: فصل SIS مُغلَّق — أعد ضبطه أولاً (التدريب ← السبب والأثر): ',
+    noses: 'لا توجد جلسة بعد — ابدأ سيناريو.', grade: 'التقدير', events: 'التسلسل الزمني', hist: 'المحاولات', exp1: 'تنزيل الملخص (HTML)', exp2: 'JSON', tm: 'الوقت', ev: 'الحدث', pts: 'النقاط', ob: 'الهدف', res: 'النتيجة', lv: ['أساسي', 'متوسط', 'متقدم'],
+    note: 'أدوات المدرّب متاحة للجميع في هذه النسخة (بلا صلاحيات).', conv: 'الأهداف تمثل عُرفاً تعليمياً لهذه المحطة التدريبية وليست إجراء موقع فعلياً.', none: 'لا شيء', running: 'جارية', ended: 'منتهية', aborted: 'أُوقفت', fl: 'الأعطال', sisn: 'SIS: نقاط الفصل اعتبارية للتدريب (وليست تصميم SIL). الفصل مُغلَّق: لا يُعاد ضبطه إلا بعد زوال السبب.' }
+};
+const TZ = k => TZ_[lang][k];
+let tnTab = 'sc', tnSig = '', tnDebId = null;
+const nm = o => lang == 'ar' ? o.ar : o.en;
+
+/* one full simulation step (used by the timer, by speed-up and by single-stepping) */
+function simStep(dt) { ctlStep(dt); THERMO.step(dt); step(dt); SIS.step(dt); ALM.step(dt); HIST.sample(dt); TRN.step(dt); }
+function simAdvance(secs) { for (let i = 0; i < secs * 4; i++) simStep(.25); tick(0); }
+/* plant reset: same sequence as the Reset button (also clears faults, SIS latches and controller state) */
+function plantReset() {
+  FAULTS.clearAll(true); SIS.reset_all();
+  Object.values(E).forEach(o => { o.on = true; o.lv = INIT[o.tag].l; o.cur = {} });
+  ctlReset(); THERMO.reset(); alarms = {}; for (let i = 0; i < 80; i++) step(1); alarms = {}; tick(0);
+}
+function trainBtn() { return `<button data-u="trn" class="${cur == 'trn' ? 'on' : ''}">${TZ('trn')}</button>`; }
+function trainRender() { tnSig = ''; trainDraw(true); }
+function trainResize() { }
+
+/* ---- shell ---- */
+function trainDraw(force) {
+  const S = TRN.S, sig = [tnTab, S ? S.state + S.id : '', FAULTS.list.map(f => f.id).join(), lang, tnDebId, TRN.history.length, SIS.on, SIS.CAUSES.map(c => SIS.st[c.id].latched + '' + SIS.st[c.id].bypass).join(), SIMCTL.paused, SIMCTL.speed].join('|');
+  if (!force && sig === tnSig) return; tnSig = sig;
+  const tabs = ['sc', 'ins', 'sis', 'deb'].map(t => `<button data-t="${t}" class="${tnTab == t ? 'on' : ''}">${TZ(t)}</button>`).join('');
+  $('trv').innerHTML = `<div class="tnw"><div class="tnt">${tabs}<span class="sp"></span><span class="mut">${TZ('conv')}</span></div><div id="tnb" class="tnb">${tnTab == 'sc' ? tabSc() : tnTab == 'ins' ? tabIns() : tnTab == 'sis' ? tabSis() : tabDeb()}</div></div>`;
+  $('trv').querySelector('.tnt').onclick = e => { const t = e.target.dataset.t; if (t) { tnTab = t; trainDraw(true) } };
+  $('tnb').onclick = trainClick; $('tnb').onchange = trainChange;
+  trainPaint();
+}
+function trainClick(e) {
+  const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, v = b.dataset.v;
+  if (a == 'start') { TRN.start(v, plantReset); tnTab = 'sc'; trainDraw(true); paintAlarms() }
+  else if (a == 'end') { TRN.end(true); tnTab = 'deb'; tnDebId = null; trainDraw(true) }
+  else if (a == 'hint') { const h = TRN.hint(); if (h) { $('tnhint').textContent = (lang == 'ar' ? h.ar : h.en); $('tnhint').style.display = 'block' } }
+  else if (a == 'pause') { SIMCTL.paused = !SIMCTL.paused; ALM.evt('INSTR', '', 'SIM ' + (SIMCTL.paused ? 'FROZEN' : 'RUNNING')); trainDraw(true) }
+  else if (a == 'step') { if (SIMCTL.paused) { simAdvance(10); paint(); paintAlarms() } }
+  else if (a == 'inject') { const f = FAULTS.inject($('fty').value, $('ftg').value); if (f) trainDraw(true); paintAlarms(); tick(0) }
+  else if (a == 'fclr') { FAULTS.clear(+v); trainDraw(true); tick(0) }
+  else if (a == 'fall') { FAULTS.clearAll(); trainDraw(true); tick(0) }
+  else if (a == 'sisreset') { SIS.reset(v); trainDraw(true); tick(0) }
+  else if (a == 'sisbyp') { SIS.setBypass(v, !SIS.st[v].bypass); trainDraw(true) }
+  else if (a == 'sispress') { if (confirm(TZ('confirm'))) { SIS.press(v); trainDraw(true); tick(0) } }
+  else if (a == 'dexp') { const s = TRN.history.find(x => x.sc.id + '/' + x.sim0 == v) || TRN.history[TRN.history.length - 1]; download('varnholt-debrief-' + stamp() + '.html', buildDebrief(s), 'text/html;charset=utf-8') }
+  else if (a == 'jexp') { const s = TRN.history[TRN.history.length - 1]; if (s) download('varnholt-debrief-' + stamp() + '.json', JSON.stringify({ scenario: s.sc.id, score: s.score, grade: s.grade[1], hints: s.hints, t: s.endT, res: s.res, events: s.events }, null, 1), 'application/json') }
+  else if (a == 'deb') { tnDebId = v; tnTab = 'deb'; trainDraw(true) }
+}
+function trainChange(e) {
+  if (e.target.id == 'fty') fillTargets();
+  else if (e.target.id == 'spd') { SIMCTL.speed = +e.target.value; ALM.evt('INSTR', '', 'SIM SPEED x' + SIMCTL.speed) }
+  else if (e.target.id == 'sison') { SIS.on = e.target.checked; trainDraw(true) }
+}
+function fillTargets() { const t = FAULTS.TYPES[$('fty').value]; $('ftg').innerHTML = t.targets().map(x => `<option>${x}</option>`).join('') }
+
+/* ---- scenarios ---- */
+function tabSc() {
+  const S = TRN.S;
+  if (S && S.state == 'running') {
+    return `<div class="tnh"><h2>${nm(S.sc)}</h2><div class="mut">${lang == 'ar' ? S.sc.d_ar : S.sc.d_en}</div></div>
+     <div class="kg"><div class="kc"><i>${TZ('elapsed')}</i><b id="tn-t">0:00</b><small>/ ${ALM.fmtSim(S.sc.limit)}</small></div><div class="kc"><i>${TZ('score')}</i><b id="tn-s">0</b><small>${TZ('hints')}: <span id="tn-h">0</span></small></div></div>
+     <div class="tol">${S.sc.obj.map(o => `<div class="ob" id="ob-${o.id}"><span class="oi"></span><span class="ot">${nm(o)}</span><span class="os"></span></div>`).join('')}</div>
+     <div class="rb"><button data-a="hint">💡 ${TZ('hint')} (−${TRN.HINT_COST})</button><button data-a="end">⏹ ${TZ('end')}</button></div><div id="tnhint" class="hintb" style="display:none"></div>`;
+  }
+  return `<div class="cards">${TRN.SCENARIOS.map(s => `<div class="card"><div class="lvl">${'★'.repeat(s.level)}${'☆'.repeat(3 - s.level)} <small>${TZ('lv')[s.level - 1]}</small></div><h3>${nm(s)}</h3><p>${lang == 'ar' ? s.d_ar : s.d_en}</p>
+    <div class="mut">${s.obj.length} ${TZ('obj')} · ${TZ('limit')} ${ALM.fmtSim(s.limit)}</div><button data-a="start" data-v="${s.id}">▶ ${TZ('start')}</button></div>`).join('')}</div>`;
+}
+/* ---- instructor ---- */
+function tabIns() {
+  const F = FAULTS.list;
+  return `<div class="cols"><div class="pn"><h3>${TZ('run')} / ${TZ('pause')}</h3><div class="rb"><button data-a="pause">${SIMCTL.paused ? '▶ ' + TZ('run') : '⏸ ' + TZ('pause')}</button>
+    <label>${TZ('speed')}<select id="spd">${[1, 2, 5, 10].map(x => `<option value="${x}"${SIMCTL.speed == x ? ' selected' : ''}>×${x}</option>`).join('')}</select></label><button data-a="step"${SIMCTL.paused ? '' : ' disabled'}>${TZ('step')}</button></div>
+    <h3>${TZ('inject')}</h3><div class="rb"><label>${TZ('ftype')}<select id="fty">${Object.entries(FAULTS.TYPES).map(([k, t]) => `<option value="${k}">${nm(t)}</option>`).join('')}</select></label>
+    <label>${TZ('ftarget')}<select id="ftg">${FAULTS.TYPES.trip.targets().map(x => `<option>${x}</option>`).join('')}</select></label><button data-a="inject">⚡ ${TZ('inject')}</button></div>
+    <div class="mut">${TZ('note')}</div></div>
+   <div class="pn"><h3>${TZ('fl')}</h3>${F.length ? F.map(f => `<div class="fl"><b>${f.target}</b> <span>${nm(FAULTS.TYPES[f.type])}</span><button data-a="fclr" data-v="${f.id}">${TZ('clr')}</button></div>`).join('') + `<button data-a="fall">${TZ('clrall')}</button>` : `<div class="mut">${TZ('nofault')}</div>`}</div></div>`;
+}
+/* ---- SIS cause & effect ---- */
+function tabSis() {
+  const cs = SIS.CAUSES;
+  return `<div class="rb"><label class="ck"><input type="checkbox" id="sison"${SIS.on ? ' checked' : ''}> ${TZ('sisOn')}</label><span class="mut">${TZ('sisn')}</span></div>
+  <div class="ce"><table class="dt"><tr><th>${TZ('cause')}</th><th>${TZ('status')}</th>${SIS.EFFECTS.map(t => `<th class="rot">${t}</th>`).join('')}<th></th></tr>
+  ${cs.map(c => { const s = SIS.st[c.id], act = SIS.active(c), stt = s.latched ? 'latched' : s.bypass ? 'bypass' : act ? 'pending' : 'normal', m = SIS.MATRIX[c.id];
+    return `<tr class="ce-${stt}"><td><b>${c.id}</b> <span>${nm(c)}</span></td><td id="sis-${c.id}"><i class="dot ${stt}"></i> ${TZ(stt)}</td>${SIS.EFFECTS.map(t => `<td class="x">${m.includes(t) ? '●' : ''}</td>`).join('')}
+    <td>${c.manual ? `<button data-a="sispress" data-v="${c.id}" class="danger">${TZ('press')}</button>` : `<button data-a="sisbyp" data-v="${c.id}">${TZ('byp')}</button>`}<button data-a="sisreset" data-v="${c.id}"${s.latched && (c.manual || !c.test()) ? '' : ' disabled'}>${TZ('reset')}</button></td></tr>` }).join('')}</table></div>`;
+}
+/* ---- debrief ---- */
+function tabDeb() {
+  const H = TRN.history, S = H.find(x => x.sc.id + '/' + x.sim0 == tnDebId) || H[H.length - 1];
+  if (!S) return `<div class="mut">${TZ('noses')}</div>`;
+  const rows = S.sc.obj.map(o => { const r = S.res[o.id], ok = o.kind == 'keep' ? !r.failed : r.done, late = r.done && r.time > o.by;
+    return `<tr class="${ok ? (late ? 'late' : 'ok') : 'bad'}"><td>${nm(o)}</td><td>${o.kind == 'keep' ? (r.failed ? TZ('broken') + ' ' + ALM.fmtSim(r.time) : TZ('kept')) : (r.done ? (late ? TZ('late') : TZ('done')) + ' ' + ALM.fmtSim(r.time) : TZ('exp'))}</td><td>${r.pts} / ${o.w}</td></tr>` }).join('');
+  return `<div class="tnh"><h2>${nm(S.sc)}</h2><div class="mut">${S.startClock} · ${ALM.fmtSim(S.endT)} · ${S.state == 'aborted' ? TZ('aborted') : TZ('ended')}</div></div>
+   <div class="kg"><div class="kc"><i>${TZ('score')}</i><b class="${S.score >= 75 ? 'ok' : S.score >= 60 ? 'warn' : 'bad'}">${S.score}</b><small>/ 100</small></div><div class="kc"><i>${TZ('grade')}</i><b style="font-size:16px">${lang == 'ar' ? S.grade[2] : S.grade[1]}</b><small>${TZ('hints')}: ${S.hints} (−${S.hints * TRN.HINT_COST})</small></div></div>
+   <table class="dt"><tr><th>${TZ('ob')}</th><th>${TZ('res')}</th><th>${TZ('pts')}</th></tr>${rows}</table>
+   <h3>${TZ('events')}</h3><div class="evl">${S.events.map(j => `<div><i>${ALM.fmtSim(Math.max(0, j.sim - S.sim0))}</i> <b>${j.type}</b> ${j.tag || ''} ${j.msg}</div>`).join('') || TZ('none')}</div>
+   <div class="rb"><button data-a="dexp" data-v="${S.sc.id}/${S.sim0}">⬇ ${TZ('exp1')}</button><button data-a="jexp">⬇ ${TZ('exp2')}</button></div>
+   <h3>${TZ('hist')}</h3>${H.map(x => `<div class="sn"><b>${nm(x.sc)}</b> <i>${x.startClock}</i> <span>${x.score} / 100</span><button data-a="deb" data-v="${x.sc.id}/${x.sim0}">${TZ('deb')}</button></div>`).join('')}`;
+}
+/* ---- live updates (called from paint every tick) ---- */
+function trainPaint() {
+  const S = TRN.S, bt = document.getElementById('trbadge'), si = document.getElementById('simind');
+  if (bt) { if (S && S.state == 'running') { bt.style.display = ''; bt.textContent = '🎓 ' + ALM.fmtSim(S.t) + ' · ' + TRN.score() } else if (S && S.state == 'finished' && !S.shown) { bt.style.display = ''; bt.textContent = '🎓 ✓ ' + S.score } else bt.style.display = 'none' }
+  if (si) { si.textContent = SIMCTL.paused ? '⏸ ' + TZ('paused') : (SIMCTL.speed > 1 ? '×' + SIMCTL.speed : ''); si.className = SIMCTL.paused ? 'sim p' : 'sim' }
+  if (cur != 'trn') return;
+  if (S && S.state == 'finished' && !S.shown) { S.shown = true; tnTab = 'deb'; tnDebId = null; trainDraw(true); return }   // once: jump to the debrief when a session ends
+  trainDraw(false);
+  if (S && S.state == 'running' && tnTab == 'sc') {
+    const t = $('tn-t'); if (!t) return; t.textContent = ALM.fmtSim(S.t); $('tn-s').textContent = TRN.score(); $('tn-h').textContent = S.hints;
+    S.sc.obj.forEach(o => { const r = S.res[o.id], el = $('ob-' + o.id); if (!el) return; let cls, txt, ic;
+      if (o.kind == 'keep') { cls = r.failed ? 'bad' : 'keep'; ic = r.failed ? '✗' : '◉'; txt = r.failed ? TZ('broken') : TZ('kept') + ' · ' + o.w }
+      else if (r.done) { const late = r.time > o.by; cls = late ? 'late' : 'ok'; ic = '✓'; txt = (late ? TZ('late') : TZ('done')) + ' · ' + r.pts }
+      else if (r.expired) { cls = 'bad'; ic = '✗'; txt = TZ('exp') }
+      else { const left = o.by - S.t; cls = 'open'; ic = '○'; txt = left > 0 ? ALM.fmtSim(left) : ALM.fmtSim(o.by * 1.5 - S.t) + ' ½' }
+      el.className = 'ob ' + cls; el.querySelector('.oi').textContent = ic; el.querySelector('.os').textContent = txt });
+  }
+  if (tnTab == 'sis') SIS.CAUSES.forEach(c => { const el = $('sis-' + c.id); if (!el) return; const s = SIS.st[c.id], act = SIS.active(c), stt = s.latched ? 'latched' : s.bypass ? 'bypass' : act ? 'pending' : 'normal'; const h = `<i class="dot ${stt}"></i> ${TZ(stt)}`; if (el.innerHTML !== h) el.innerHTML = h });
+}
+/* ---- debrief as a printable HTML document ---- */
+function buildDebrief(S) {
+  const ar = lang == 'ar', css = `body{font:13px 'Segoe UI',Tahoma,Arial,sans-serif;color:#1f2328;max-width:900px;margin:20px auto;padding:0 16px}h1{font-size:20px;border-bottom:3px solid #1f6feb;padding-bottom:6px}h2{font-size:15px;color:#0b3d91;margin:16px 0 6px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #d0d7de;padding:3px 6px;text-align:start}th{background:#eaeef2}.big{font-size:34px;font-weight:700}.ok{color:#1a7f37}.bad{color:#cf222e}.late{color:#9a6700}`;
+  const rows = S.sc.obj.map(o => { const r = S.res[o.id], ok = o.kind == 'keep' ? !r.failed : r.done; return `<tr><td>${esc(nm(o))}</td><td class="${ok ? (r.done && r.time > o.by ? 'late' : 'ok') : 'bad'}">${o.kind == 'keep' ? (r.failed ? TZ('broken') : TZ('kept')) : (r.done ? ALM.fmtSim(r.time) : TZ('exp'))}</td><td>${r.pts} / ${o.w}</td></tr>` }).join('');
+  return `<!DOCTYPE html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${esc(nm(S.sc))}</title><style>${css}</style></head><body><h1>VARNHOLT — ${esc(nm(S.sc))}</h1>
+  <div>${S.startClock} · ${ALM.fmtSim(S.endT)} · ${TZ('hints')}: ${S.hints}</div><div class="big ${S.score >= 75 ? 'ok' : S.score >= 60 ? 'late' : 'bad'}">${S.score} / 100 <small>${ar ? S.grade[2] : S.grade[1]}</small></div>
+  <h2>${TZ('ob')}</h2><table><tr><th>${TZ('ob')}</th><th>${TZ('res')}</th><th>${TZ('pts')}</th></tr>${rows}</table>
+  <h2>${TZ('events')}</h2><table><tr><th>${TZ('tm')}</th><th>${TZ('ev')}</th><th></th></tr>${S.events.map(j => `<tr><td>${ALM.fmtSim(Math.max(0, j.sim - S.sim0))}</td><td>${j.type}</td><td>${esc(j.tag)} ${esc(j.msg)}</td></tr>`).join('')}</table><p style="color:#57606a">${TZ('conv')}</p></body></html>`;
+}
+
+/* ===== Thermo-lite UI (Stage 4): equipment blocks in the faceplate and the live material balance ===== */
+const TH_ = {
+  en: { t: 'Thermal / material model', tpre: 'Preheat outlet', duty: 'Duty', foul: 'Fouling (instructor fault)', fuel: 'Fuel gas', freq: 'Firing: required / actual', ovh: 'Overhead vapour', rr: 'Reflux ratio R/D', ep: 'Naphtha end point', yld: 'Yields',
+    naph: 'Naphtha', kero: 'Kerosene', dies: 'Diesel', resid: 'Residue', cw: 'Cooling water', pump: 'Pump H–Q', spd: 'Speed', q: 'Flow Q', h: 'Head H', cap: 'Capacity at this speed', npsh: 'NPSH avail / req', cav: 'CAVITATION', note: 'Educational coefficients — not fitted to real plant data.',
+    bal: 'Material balance (live)', eq: 'Balance around', inn: 'In t/h', out: 'Out t/h', diff: 'Δ kg/h', clo: 'Closure', refresh: 'Refresh', bnote: 'Plant closure is 99.4 % at design: the supplied design flows leave about 0.3 t/h of the crude unaccounted (streams without a flow figure, e.g. flare / off-gas). Equipment-level closure is exact on the CDU. See tools/balance_check.py.' },
+  ar: { t: 'النموذج الحراري / المادي', tpre: 'خروج التسخين المسبق', duty: 'القدرة الحرارية', foul: 'الترسّب (عطل المدرّب)', fuel: 'غاز الوقود', freq: 'الاحتراق: المطلوب / الفعلي', ovh: 'بخار الأعلى', rr: 'نسبة الارتداد R/D', ep: 'نقطة نهاية النفتا', yld: 'المردودات',
+    naph: 'نفتا', kero: 'كيروسين', dies: 'ديزل', resid: 'متخلفات', cw: 'ماء التبريد', pump: 'منحنى المضخة H–Q', spd: 'السرعة', q: 'التدفق Q', h: 'الضغط (رأس) H', cap: 'السعة عند هذه السرعة', npsh: 'NPSH متاح / مطلوب', cav: 'تكهّف', note: 'معاملات تعليمية — غير مضبوطة على بيانات مصفاة فعلية.',
+    bal: 'الموازنة المادية (مباشرة)', eq: 'موازنة حول', inn: 'داخل t/h', out: 'خارج t/h', diff: 'Δ كغ/س', clo: 'الإغلاق', refresh: 'تحديث', bnote: 'إغلاق المحطة 99.4 % عند التصميم: أرقام التدفق المُدخلة تترك نحو 0.3 t/h من الخام غير محسوبة (تيارات بلا رقم تدفق مثل الشعلة والغازات). الإغلاق على مستوى معدات CDU تام. انظر tools/balance_check.py.' }
+};
+const THX = k => TH_[lang][k];
+const thf = (v, d = 0) => Number.isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+const thRow = (k, label, extra = '') => `<div class="row"><span>${label}</span><b data-k="${k}"${extra}></b></div>`;
+function thermoHTML(o) {
+  const t = o.tag; let h = '';
+  if (t === 'E-1001') h = thRow('tpre', THX('tpre')) + thRow('dE1001', THX('duty')) + thRow('foul', THX('foul'));
+  else if (t === 'F-1001') h = thRow('dF1001', THX('duty')) + thRow('fuel', THX('fuel')) + thRow('freq', THX('freq')) + thRow('tpre', THX('tpre'));
+  else if (t === 'T-1001') h = `<div class="row"><span>${THX('rr')}</span><input type="number" id="th-rr" step="0.05" min="0.4" max="1.2"></div>` + thRow('ep', THX('ep')) + thRow('ovh', THX('ovh')) +
+    ['naph', 'kero', 'dies', 'resid'].map(k => thRow('y.' + k, THX(k))).join('');
+  else if (t === 'E-1003') h = thRow('dE1003', THX('duty')) + thRow('cw', THX('cw'));
+  else if (THERMO.PUMPS[t]) { h = thRow('p.spd', THX('spd')) + thRow('p.q', THX('q')) + thRow('p.h', THX('h')) + thRow('p.cap', THX('cap')); if (THERMO.PUMPS[t].src) h += thRow('p.npsh', THX('npsh')); }
+  return h ? `<div class="th"><div class="sec">${THX('t')}</div>${h}<div class="mut" style="font-size:10px">${THX('note')}</div></div>` : '';
+}
+function thermoBind(o) {
+  const el = document.getElementById('th-rr'); if (!el) return;
+  el.onchange = e => { const v = clamp(+e.target.value || THERMO.D.rr0, .4, 1.2); THERMO.st.rr = v; ALM.op('T-1001 reflux ratio → ' + v.toFixed(2), 'T-1001'); thermoPaint(true) };
+  thermoPaint(true);
+}
+function thVal(k, o) {
+  const s = THERMO.st, d = s.duty, y = s.y, p = s.prod;
+  switch (k) {
+    case 'tpre': return thf(s.tpre) + ' °C';
+    case 'dE1001': return thf(d.E1001) + ' kW'; case 'dF1001': return thf(d.F1001) + ' kW'; case 'dE1003': return thf(d.E1003) + ' kW';
+    case 'foul': return thf((s.foul['E-1001'] || 0) * 100) + ' %';
+    case 'fuel': return thf(d.fuel) + ' kg/h';
+    case 'freq': return thf(THERMO.fireReq, 1) + ' / ' + thf(LOOP['TIC-1102'].op, 1) + ' %';
+    case 'ep': return thf(s.ep) + ' °C';
+    case 'ovh': return thf((p.ovh || 0) / 1000, 1) + ' t/h';
+    case 'cw': return thf(d.cw / 1000, 1) + ' t/h';
+    case 'y.naph': case 'y.kero': case 'y.dies': case 'y.resid': { const m = k.slice(2); return thf(y[m] * 100, 1) + ' % · ' + thf((p[m] || 0) / 1000, 1) + ' t/h' }
+  }
+  if (k.startsWith('p.')) {
+    const pm = THERMO.pump(o.tag); if (!pm) return '';
+    switch (k) {
+      case 'p.spd': return thf(pm.N * 100) + ' %'; case 'p.q': return thf(pm.Q, 1) + ' m³/h'; case 'p.h': return thf(pm.H) + ' m';
+      case 'p.cap': return thf(pm.Qcap, 1) + ' m³/h · ' + (pm.margin >= 0 ? '+' : '') + thf(pm.margin * 100) + ' %';
+      case 'p.npsh': return thf(pm.npsha, 1) + ' / ' + thf(pm.npshr, 1) + ' m' + (pm.npshm < 0 ? ' ⚠ ' + THX('cav') : '');
+    }
+  }
+  return '';
+}
+function thermoPaint(force) {
+  const box = document.querySelector('#panel .th'); if (!box || !sel || !E[sel]) return;
+  box.querySelectorAll('[data-k]').forEach(el => { const v = thVal(el.dataset.k, E[sel]); if (el.textContent !== v) el.textContent = v });
+  const rr = document.getElementById('th-rr'); if (rr && (force || document.activeElement !== rr)) rr.value = THERMO.st.rr.toFixed(2);
+}
+/* ---- material balance table (Reports tab and shift report) ---- */
+function balHTML(cls = 'dt') {
+  const R = THERMO.balance(), col = c => c >= .995 ? '#3fb950' : c >= .98 ? '#d29922' : '#f85149';
+  return `<table class="${cls}"><tr><th>${THX('eq')}</th><th>${THX('inn')}</th><th>${THX('out')}</th><th>${THX('diff')}</th><th>${THX('clo')}</th></tr>` +
+    R.map(r => `<tr><td>${r.name}</td><td>${thf(r.in / 1000, 2)}</td><td>${thf(r.out / 1000, 2)}</td><td>${thf(r.diff)}</td><td style="color:${col(r.closure)};font-weight:700">${thf(r.closure * 100, 1)} %</td></tr>`).join('') + '</table>' +
+    `<table class="${cls}" style="margin-top:6px"><tr><th>${THX('duty')}</th><th>kW</th></tr><tr><td>E-1001</td><td>${thf(THERMO.st.duty.E1001)}</td></tr><tr><td>F-1001 (${THX('fuel')}: ${thf(THERMO.st.duty.fuel)} kg/h)</td><td>${thf(THERMO.st.duty.F1001)}</td></tr><tr><td>E-1003 (${THX('cw')}: ${thf(THERMO.st.duty.cw / 1000, 1)} t/h)</td><td>${thf(THERMO.st.duty.E1003)}</td></tr></table>`;
+}
+function rptBal() { const el = $('rpbal'); if (el) el.innerHTML = balHTML() + `<div class="rb" style="margin-top:6px"><button id="rpbr">↻ ${THX('refresh')}</button></div><div class="mut" style="font-size:11px">${THX('bnote')}</div>`; const b = $('rpbr'); if (b) b.onclick = rptBal }
+
+/* ===== Panel ===== */
+function panel(){
+ const el=document.getElementById('panel'),o=E[sel];
+ if(cur=='leg'){el.innerHTML=`<h3>ISA-5.1</h3><p class="mut" style="margin-top:8px">${lang=='ar'?'مفتاح الرموز والخطوط المستخدمة في مخططات P&ID لهذه المنصة.':'Symbols, instrument bubbles and line types used on the P&ID sheets of this platform.'}</p>`;return}
+ if(!o){el.innerHTML=`<div class="mut">${T('pick')}</div><p class="mut" style="margin-top:10px">${T('hint')}</p>`;return}
+ const isV=o.type=='valve'||o.type=='cv',st=!o.on?'off':o.pass?'run':'trip',cl={run:'ok',off:'mut',trip:'tr'}[st];
+ const name=(p,x)=>x?(UN[x.u][1].split(' ')[0]+':'+x.tag):p;
+ const li=(ps,side)=>ps.map(p=>`<div class="row"><span>${side=='a'?name(p.an,p.a):name(p.bn,p.b)}</span><span>${p.lb||p.m}${p.f?' · '+(vis(p)?f0(fq(p)):0):''}</span></div>`).join('')||'<div class="mut">—</div>';
+ el.innerHTML=`<h3>${o.tag}</h3><div class="mut">${o.name}</div><p style="margin:8px 0">${D[o.type][lang=='ar'?1:0]}</p>
+ <div class="row"><span>${T('state')}</span><span class="${cl}">${T(st)}</span></div>
+ ${o.t?`<div class="row"><span>${itag(o.it.t)}</span><span>${o.cur.t.toFixed(1)} °C</span></div>`:''}${o.p?`<div class="row"><span>${itag(o.it.p)}</span><span>${o.cur.p.toFixed(2)} bar</span></div>`:''}${o.lv!==undefined?`<div class="row"><span>${T('lvl')}</span><span>${o.lv.toFixed(0)} %</span></div>`:''}
+ <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button id="bt" class="${o.on?'':'on'}">${o.on?(isV?T('close'):T('stop')):(isV?T('open'):T('start'))}</button><button id="b3">${T('d3')}</button><button id="bg">${T('goto')}</button></div>
+ <div class="sec">TREND &nbsp;<span style="color:#f0883e">TI</span> <span style="color:#58a6ff">PI</span> <span style="color:#3fb950">LI</span></div><svg id="tr" viewBox="0 0 240 60" style="width:100%;height:70px;background:#0d1117;border:1px solid #30363d;border-radius:4px"></svg><div class="sec">${T('up')}</div>${li(o.ins,'a')}<div class="sec">${T('dn')}</div>${li(o.outs,'b')}`;
+el.insertAdjacentHTML('beforeend',trendBtn(o)+thermoHTML(o)+ctlHTML(o));trendBind(o);thermoBind(o);ctlBind();trend();document.getElementById('bt').onclick=()=>{if(!o.on&&SIS.guard(o.tag)){alert(TZ('denied')+SIS.guard(o.tag));return}o.on=!o.on;ALM.op((o.on?'START ':'STOP ')+o.tag,o.tag);tick(0);panel()};
+ document.getElementById('b3').onclick=()=>parent.postMessage({type:'show3d',tag:o.tag},'*');
+ document.getElementById('bg').onclick=()=>go(o.u);
+}
+/* ===== Bar / nav ===== */
+const SCN=[['P-1001 trip',['P-1001']],['Cooling water loss (P-5002)',['P-5002']],['Boiler trip (U-5001)',['U-5001']],['Block V-1001 gas outlet (K-1001 off) → PSV',['K-1001']],['Diesel export pump trip (P-6012)',['P-6012']],['Fuel gas loss (FG-001)',['FG-001']]];
+function bar(){
+ document.getElementById('bar').innerHTML=`<span class="brand">VARNHOLT<i>·</i>HMI</span><button data-u="ov" class="${cur=='ov'?'on':''}">${T('ov')}</button>`+SH.map(s=>`<button data-u="${s[0]}" class="${cur==s[0]?'on':''}">${lang=='ar'?s[2]:s[1].split(' — ')[0]}</button>`).join('')+`<button data-u="leg" class="${cur=='leg'?'on':''}">${T('leg')}</button><button data-u="trd" class="${cur=='trd'?'on':''}">${TX('trd')}</button><button data-u="rpt" class="${cur=='rpt'?'on':''}">${TX('rpt')}</button>${trainBtn()}<span class="sp"></span><span class="kp" id="k1"></span><span class="kp" id="k2"></span><span class="kp" id="k3"></span><button id="trbadge" class="trb" style="display:none" onclick="go('trn')"></button><span id="simind" class="sim"></span><span id="badge"></span><select id="sc"><option value="">${T('sc')}</option>${SCN.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}</select><button id="rs">${T('reset')}</button><button id="lg">${lang=='ar'?'EN':'عربي'}</button>`;
+ document.getElementById('sc').onchange=e=>{if(e.target.value!==''){ALM.op('SCENARIO: '+SCN[e.target.value][0]);SCN[e.target.value][1].forEach(t=>E[t].on=false)};e.target.value='';tick(0)};
+ document.getElementById('rs').onclick=()=>{ALM.op('RESET');plantReset()};   /* same warm-up as start-up: no false alarms after Reset */
+ document.getElementById('lg').onclick=()=>{lang=lang=='ar'?'en':'ar';try{localStorage.setItem('vh-lang',lang)}catch(e){}ui()};
+}
+function go(u){cur=u;sel=null;bar();build();panel();paint();paintAlarms()}
+function ui(){document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';almBuild();go(cur);paintAlarms()}
+/* ===== Interaction ===== */
+svg.addEventListener('click',e=>{const g=e.target.closest('.e'),b=e.target.closest('.blk');
+ if(b){go(b.dataset.u);return}
+ sel=g&&g.dataset.t?g.dataset.t:null;panel();paint()});
+svg.addEventListener('dblclick',e=>{const g=e.target.closest('.e');if(g){const o=E[g.dataset.t];if(!o.on&&SIS.guard(o.tag)){alert(TZ('denied')+SIS.guard(o.tag));return}o.on=!o.on;ALM.op((o.on?'START ':'STOP ')+o.tag,o.tag);tick(0);panel()}});
+document.getElementById('bar').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)go(b.dataset.u)});
+
+let drag=null;
+svg.addEventListener('pointerdown',e=>{if(e.target.closest('.e,.blk'))return;drag={x:e.clientX,y:e.clientY};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const k=vb[2]/svg.clientWidth;vb[0]-=(e.clientX-drag.x)*k;vb[1]-=(e.clientY-drag.y)*k;drag={x:e.clientX,y:e.clientY};setVB()});
+svg.addEventListener('pointerup',()=>drag=null);
+svg.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY>0?1.12:.89,r=svg.getBoundingClientRect(),mx=vb[0]+(e.clientX-r.left)/r.width*vb[2],my=vb[1]+(e.clientY-r.top)/r.height*vb[3];vb=[mx-(mx-vb[0])*f,my-(my-vb[1])*f,vb[2]*f,vb[3]*f];setVB()},{passive:false});
+/* ===== Loop ===== */
+window.LAYOUT_CHECK=()=>{const r={};['sto','cdu','vdu','ht','am','ut','ov'].forEach(u=>{const g=u=='ov'?ovGeom():sheetGeom(u);r[u]=g.check});return r};
+function trend(){const o=E[sel],el=document.getElementById('tr');if(!el||!o||!o.h)return;const C={t:'#f0883e',p:'#58a6ff',l:'#3fb950'};let h='';for(const k in o.h){const a=o.h[k];if(a.length<2)continue;const mn=Math.min(...a),mx=Math.max(...a),r=(mx-mn)||1;h+=`<polyline fill="none" stroke="${C[k]}" stroke-width="1.6" points="${a.map((v,i)=>(i/119*240).toFixed(1)+','+(56-(v-mn)/r*50).toFixed(1)).join(' ')}"/>`}el.innerHTML=h}
+function tick(dt){if(dt>0){for(let i=0;i<SIMCTL.speed;i++)simStep(dt)}else{solve();step(.0001)}paint();paintAlarms();trend();if(sel&&E[sel]&&dt>0&&(tick.n=(tick.n||0)+1)%8==0&&!(document.activeElement&&document.activeElement.tagName=='INPUT'&&document.activeElement.closest('#panel')))panel()}
+Object.values(E).forEach(o=>{if(o.l!==undefined)o.lv=o.l});
+solve();for(let i=0;i<80;i++)step(1);alarms={};ui();
+setInterval(()=>{if(!SIMCTL.paused&&!STORE.busy)tick(.25)},250);
+/* ===== 3D link (Stage 6): messages from / to index.html (contract: show3d, select, lang, state) ===== */
+addEventListener('message',e=>{const m=e.data||{};
+ if(m.type=='select'&&E[m.tag]){const o=E[m.tag];if(cur!=o.u)go(o.u);sel=o.tag;panel();paint()}
+ else if(m.type=='lang'&&(m.lang=='ar'||m.lang=='en')&&m.lang!=lang){lang=m.lang;try{localStorage.setItem('vh-lang',lang)}catch(x){}ui()}});
+function postState(){if(parent===window)return;const act=ALM.list().filter(s=>!s.rtn),st={};
+ Object.values(E).forEach(o=>{const a=act.filter(s=>s.tag==o.tag);st[o.tag]={s:!o.on?'off':(o.pass||o.psv)?'run':'trip',a:a.length?Math.min(...a.map(s=>s.pri)):0}});
+ parent.postMessage({type:'state',states:st},'*')}
+setInterval(postState,1000);setTimeout(postState,300);
+
+/* ===== persistence (Stage 8): restore the previous session's records, then autosave ===== */
+STORE.restore().then(i => { if (i) { ui() } });
+setInterval(() => STORE.save(), 20000);
+addEventListener('pagehide', () => STORE.save(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) STORE.save(true) });
+
+</script>
+</body>
+</html>

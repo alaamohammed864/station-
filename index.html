@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VARNHOLT · 3D Refinery Digital Twin</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#161b22"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/build/three.module.js","three/addons/":"./vendor/three-0.160.0/examples/jsm/"}}</script>
+<script src="js/pwa.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0d1117;color:#d0d7de;font:13px 'Segoe UI',Tahoma,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+button,select{font:inherit;color:inherit;cursor:pointer}
+#top{position:fixed;inset:0 0 auto 0;height:44px;z-index:30;display:flex;align-items:center;gap:6px;padding:0 10px;background:rgba(22,27,34,.92);border-bottom:1px solid #30363d;backdrop-filter:blur(6px)}
+#top .brand{font-weight:700;color:#fff;letter-spacing:.5px;margin-inline-end:10px;white-space:nowrap}
+.tab,.btn{padding:6px 14px;border:1px solid #30363d;border-radius:4px;background:#21262d}
+.tab:hover,.btn:hover{background:#30363d}
+.tab.on{background:#094771;border-color:#1f6feb;color:#fff}
+.sp{flex:1}
+#view{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:none}
+#pidWrap{position:fixed;inset:44px 0 0 0;z-index:20;background:#1e1e1e;display:none}
+#pidWrap.on{display:block}
+#pidWrap iframe{width:100%;height:100%;border:0}
+#loader{position:fixed;inset:0;z-index:50;background:#0d1117;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .4s}
+#loader.done{opacity:0;pointer-events:none}
+#bar{width:min(320px,70vw);height:6px;background:#21262d;border-radius:3px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#1f6feb;transition:width .2s}
+#lmsg{color:#8b949e;font-size:12px;text-align:center;padding:0 16px}
+#walk{position:fixed;inset:auto 0 0 0;z-index:40;display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(22,27,34,.92);border-top:1px solid #30363d}
+body.walking #walk{display:flex}
+body.walking #top .tab{display:none}
+#walk .hint{color:#8b949e;font-size:12px}
+#walk .pad{display:flex;gap:3px;direction:ltr}
+#walk .pad button{width:34px;height:34px;border:1px solid #30363d;border-radius:4px;background:#21262d;touch-action:none}
+#walk .pad button:active{background:#094771}
+#walk .tgl.on{background:#094771;border-color:#1f6feb}
+#walk select{background:#21262d;border:1px solid #30363d;border-radius:4px;padding:6px}
+#exitWalk{background:#8b0000;border-color:#b22;color:#fff;font-weight:700}
+body.nopanels #top{display:none}
+body.nopanels #walk .hint,body.nopanels #walk .movepad{display:none}
+.movepad{display:none}
+@media(pointer:coarse){.movepad{display:flex}}
+/* Stage 6: 3D <-> P&ID link */
+#hud{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:25;display:none;max-width:min(720px,94vw);background:rgba(22,27,34,.94);border:1px solid #1f6feb;border-radius:8px;padding:8px 12px;backdrop-filter:blur(6px);box-shadow:0 4px 18px #0008}
+#hud.on{display:block}body.walking #hud{display:none}
+#hud .h1{display:flex;align-items:center;gap:8px;color:#fff;font-weight:700}#hud .h1 small{color:#8b949e;font-weight:400}#hud .x{margin-inline-start:auto;border:0;background:none;color:#8b949e;font-size:16px;line-height:1;padding:0 4px}
+#hud .st{display:inline-block;width:10px;height:10px;border-radius:50%}
+#hud .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;direction:ltr}#hud .tags button{padding:3px 9px;border:1px solid #30363d;border-radius:4px;background:#21262d;font:12px Consolas,monospace}
+#hud .tags button.cur{border-color:#1f6feb;background:#094771;color:#fff}#hud .tags button:hover{background:#30363d}#hud .cap{color:#8b949e;font-size:11px;margin-top:4px}
+#btnBeacon.on{background:#094771;border-color:#1f6feb;color:#fff}
+</style>
+</head>
+<body>
+
+<div id="top">
+  <span class="brand">VARNHOLT</span>
+  <button class="tab on" id="tab3d" data-i="t3d"></button>
+  <button class="tab" id="tabPid" data-i="tpid"></button>
+  <span class="sp"></span>
+  <button class="btn on" id="btnBeacon" data-i="beacons"></button>
+  <button class="btn" id="btnWalk" data-i="walk"></button>
+  <button class="btn" id="btnLang">EN</button>
+</div>
+
+<canvas id="view" tabindex="0"></canvas>
+
+<div id="hud"></div>
+
+<div id="pidWrap"><iframe id="pidFrame" title="P&ID" data-src="pid.html"></iframe></div>
+
+<div id="walk">
+  <span class="hint" data-i="hint"></span>
+  <div class="pad lookpad"><button data-look="l">◀</button><button data-look="u">▲</button><button data-look="d">▼</button><button data-look="r">▶</button></div>
+  <div class="pad movepad"><button data-mv="a">⟲</button><button data-mv="f">⬆</button><button data-mv="b">⬇</button><button data-mv="d">⟳</button></div>
+  <button class="btn tgl" id="btnMouse" data-i="mouse"></button>
+  <button class="btn tgl on" id="btnPanels" data-i="panels"></button>
+  <select id="spd"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+  <button class="btn" id="exitWalk" data-i="exit"></button>
+</div>
+
+<div id="loader">
+  <div style="font-size:15px;color:#fff;font-weight:600">VARNHOLT · 3D Digital Twin</div>
+  <div id="bar"><i></i></div>
+  <div id="lmsg" data-i="loading"></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+/* ---------- CONFIG: model variants (same refinery, different quality). The first one that loads is used ---------- */
+const GLB_FILES = [
+  'refinery-meshopt-webp-q82-optimized.glb.gz',
+  'refinery-meshopt-webp-optimized.glb.gz',
+  'refinery-meshopt-webp-simplified-e005-meshopt.glb.gz'
+];
+
+/* ---------- i18n ---------- */
+const I18N = {
+  ar:{t3d:'🌐 التوأم ثلاثي الأبعاد',tpid:'⚙ مخطط P&ID',walk:'🚶 وضع المشي',exit:'خروج من وضع المشي',
+      hint:'اسحب/المس المشهد للنظر · أسهم النظر · WASD/الأسهم للحركة',mouse:'نظر بالماوس',panels:'اللوحات',
+      loading:'جارٍ تحميل النموذج…',back:'فشل التحميل: ',
+      beacons:'● مؤشرات الحالة',openpid:'فتح في P&ID',nomap:'لا يوجد ربط ثلاثي الأبعاد للمعدة: ',group:'مجموعة',items:'معدات في هذه المنطقة — اضغط للفتح في P&ID',st_run:'يعمل',st_off:'متوقف',st_trip:'تعثّر',st_alm:'إنذار'},
+  en:{t3d:'🌐 3D Twin',tpid:'⚙ P&ID',walk:'🚶 Walk Mode',exit:'EXIT WALK MODE',
+      hint:'Drag or touch scene · look arrows · WASD/arrow keys move',mouse:'Mouse look',panels:'Panels',
+      loading:'Loading model…',back:'Failed to load: ',
+      beacons:'● Status markers',openpid:'Open in P&ID',nomap:'No 3D mapping for tag: ',group:'Group',items:'equipment in this area — click to open in P&ID',st_run:'Running',st_off:'Stopped',st_trip:'Tripped',st_alm:'Alarm'}
+};
+let lang='ar';
+try{lang=localStorage.getItem('vh-lang')||'ar'}catch(e){}
+const T=k=>I18N[lang][k];
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i]').forEach(n=>n.textContent=T(n.dataset.i));
+  document.getElementById('btnLang').textContent=lang==='ar'?'EN':'عربي';
+  try{localStorage.setItem('vh-lang',lang)}catch(e){}
+}
+document.getElementById('btnLang').onclick=()=>{lang=lang==='ar'?'en':'ar';applyLang();pidSend({type:'lang',lang});hudRefresh()};
+applyLang();
+
+/* ---------- Three.js scene (single, permanent render loop) ---------- */
+const canvas=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fb8d0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,1.1));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(1,2,1.2);scene.add(sun);
+const camera=new THREE.PerspectiveCamera(55,1,0.1,10000);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.08;
+const root=new THREE.Group();scene.add(root);
+const world={box:new THREE.Box3(),size:100,groundY:0,floorY:0,bounds:new THREE.Box3(),home:null};
+
+function resize(){
+  const w=innerWidth,h=innerHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize);resize();
+
+/* ---------- Loading: fetch (with progress) -> gunzip -> parse ---------- */
+async function fetchBuf(url,onProg){
+  const r=await fetch(url);
+  if(!r.ok)throw new Error(url+' ('+r.status+')');
+  const total=+r.headers.get('content-length')||0;
+  const rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onProg(got,total)}
+  const out=new Uint8Array(got);let o=0;for(const p of parts){out.set(p,o);o+=p.length}
+  return out.buffer;
+}
+async function gunzip(buf){
+  const u=new Uint8Array(buf,0,2);
+  if(u[0]===0x1f&&u[1]===0x8b){
+    const ds=new DecompressionStream('gzip');
+    return new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();
+  }
+  return buf; // server already decompressed it
+}
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const parse=b=>new Promise((res,rej)=>loader.parse(b,'',res,rej));
+
+async function loadAll(){
+  const bar=document.querySelector('#bar i');
+  let last=null;
+  for(const f of GLB_FILES){
+    try{
+      const raw=await fetchBuf(f,(g,t)=>{bar.style.width=(t?g/t*80:40)+'%'});
+      bar.style.width='88%';
+      const buf=await gunzip(raw);bar.style.width='94%';
+      const gltf=await parse(buf);bar.style.width='100%';
+      root.add(gltf.scene);frameWorld();if(window.PWA)PWA.cacheModel(f);return;
+    }catch(e){console.warn('model failed:',f,e);last=e}
+  }
+  throw last;
+}
+function frameWorld(){
+  world.box.setFromObject(root);
+  const s=world.box.getSize(new THREE.Vector3()),c=world.box.getCenter(new THREE.Vector3());
+  world.size=Math.max(s.x,s.y,s.z,1);world.groundY=world.box.min.y;
+  root.updateMatrixWorld(true);detectFloor();
+  camera.near=world.size/5000;camera.far=world.size*30;camera.updateProjectionMatrix();
+  const g=new THREE.GridHelper(world.size*3,60,0x667788,0x8899aa);g.position.set(c.x,world.floorY+world.size*.0003,c.z);
+  g.material.transparent=true;g.material.opacity=.35;scene.add(g);
+  camera.position.set(c.x+world.size*.8,c.y+world.size*.55,c.z+world.size*.8);
+  controls.target.copy(c);controls.minDistance=world.size*.02;controls.maxDistance=world.size*4;
+  controls.maxPolarAngle=Math.PI*.495;controls.update();
+}
+
+/* ---------- Plant floor & walk bounds ---------- */
+function detectFloor(){
+  // plant floor = the largest flat, wide mesh (ground slab); its top surface is the walking level
+  const W=world.box.max.x-world.box.min.x,D=world.box.max.z-world.box.min.z,b=new THREE.Box3();
+  let best=null,area=0;
+  root.traverse(o=>{
+    if(!o.isMesh)return;b.setFromObject(o);
+    const dx=b.max.x-b.min.x,dz=b.max.z-b.min.z,dy=b.max.y-b.min.y;
+    if(dx>=.35*W&&dz>=.35*D&&dy<=.03*world.size&&dx*dz>area){area=dx*dz;best=b.clone()}
+  });
+  world.floorY=best?best.max.y:world.box.min.y;
+  world.bounds=(best||world.box).clone();
+  const m=world.size*.01;
+  world.bounds.min.x+=m;world.bounds.max.x-=m;world.bounds.min.z+=m;world.bounds.max.z-=m;
+}
+const rc=new THREE.Raycaster(),DOWN=new THREE.Vector3(0,-1,0),rcO=new THREE.Vector3();
+function sampleFloor(fromY){
+  // ray from just above the feet: finds the surface under us (floor, platform, ramp) without climbing roofs
+  rcO.set(camera.position.x,fromY+eye()*.5,camera.position.z);
+  rc.set(rcO,DOWN);rc.far=eye()*4;
+  const hit=rc.intersectObject(root,true)[0];
+  return hit?Math.max(hit.point.y,world.floorY):world.floorY;
+}
+
+/* ---------- Walk mode ---------- */
+const walk={floor:0,timer:0,on:false,yaw:0,pitch:0,keys:new Set(),held:new Set(),mult:1,mouseLook:false,saved:null,drag:null};
+const eye=()=>Math.min(Math.max(world.size/450,.4),3);
+function enterWalk(){
+  if(walk.on)return;
+  walk.saved={pos:camera.position.clone(),target:controls.target.clone()};
+  const d=new THREE.Vector3();camera.getWorldDirection(d);
+  walk.yaw=Math.atan2(-d.x,-d.z);walk.pitch=0;
+  const bb=world.bounds,bs=bb.getSize(new THREE.Vector3());
+  camera.position.set(bb.max.x-bs.x*.12,world.floorY+eye(),bb.max.z-bs.z*.12);
+  walk.yaw=Math.atan2(-(bb.min.x+bs.x/2-camera.position.x),-(bb.min.z+bs.z/2-camera.position.z));
+  walk.floor=sampleFloor(world.floorY);walk.timer=0;
+  camera.position.y=walk.floor+eye();
+  camera.rotation.order='YXZ';
+  controls.enabled=false;walk.on=true;
+  document.body.classList.add('walking');
+  document.getElementById('pidWrap').classList.remove('on');
+  canvas.focus();
+}
+function exitWalk(){
+  if(!walk.on)return;
+  walk.on=false;walk.keys.clear();walk.held.clear();walk.drag=null;walk.mouseLook=false;
+  if(document.pointerLockElement)document.exitPointerLock();
+  document.getElementById('btnMouse').classList.remove('on');
+  document.body.classList.remove('walking','nopanels');
+  document.getElementById('btnPanels').classList.add('on');
+  camera.rotation.order='XYZ';
+  camera.position.copy(walk.saved.pos);
+  controls.target.copy(walk.saved.target);
+  controls.enabled=true;controls.update();
+  setTab('3d');
+}
+function applyWalk(dt){
+  const sp=world.size*.02*walk.mult,k=walk.keys,h=walk.held;
+  const f=(k.has('KeyW')||k.has('ArrowUp')||h.has('f'))-(k.has('KeyS')||k.has('ArrowDown')||h.has('b'));
+  const r=(k.has('KeyD')||k.has('ArrowRight'))-(k.has('KeyA')||k.has('ArrowLeft'));
+  const turn=(h.has('ll')?1:0)-(h.has('lr')?1:0)+(h.has('a')?1:0)-(h.has('d')?1:0);
+  walk.yaw+=turn*1.4*dt;
+  if(h.has('lu'))walk.pitch+=1.2*dt;
+  if(h.has('ld'))walk.pitch-=1.2*dt;
+  walk.pitch=Math.max(-1.4,Math.min(1.4,walk.pitch));
+  const sy=Math.sin(walk.yaw),cy=Math.cos(walk.yaw);
+  camera.position.x+=(-sy*f+cy*r)*sp*dt;
+  camera.position.z+=(-cy*f-sy*r)*sp*dt;
+  const bb=world.bounds;
+  camera.position.x=Math.min(Math.max(camera.position.x,bb.min.x),bb.max.x);
+  camera.position.z=Math.min(Math.max(camera.position.z,bb.min.z),bb.max.z);
+  walk.timer+=dt;
+  if(walk.timer>.08){walk.timer=0;walk.floor=sampleFloor(camera.position.y-eye())}
+  camera.position.y+=(walk.floor+eye()-camera.position.y)*Math.min(1,dt*10);
+  camera.rotation.set(walk.pitch,walk.yaw,0);
+}
+addEventListener('keydown',e=>{
+  if(!walk.on||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
+  walk.keys.add(e.code);
+});
+addEventListener('keyup',e=>walk.keys.delete(e.code));
+addEventListener('blur',()=>{walk.keys.clear();walk.held.clear()});
+// drag / touch look
+canvas.addEventListener('pointerdown',e=>{
+  if(!walk.on)return;
+  if(walk.mouseLook&&e.pointerType==='mouse'){canvas.requestPointerLock?.();return}
+  walk.drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!walk.on)return;
+  if(document.pointerLockElement===canvas){walk.yaw-=e.movementX*.0025;walk.pitch-=e.movementY*.0025;return}
+  if(!walk.drag)return;
+  walk.yaw-=(e.clientX-walk.drag.x)*.004;walk.pitch-=(e.clientY-walk.drag.y)*.004;
+  walk.drag={x:e.clientX,y:e.clientY};
+});
+const endDrag=()=>{walk.drag=null};
+canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+// Esc releases pointer lock -> only turn the toggle off; nothing else stops
+document.addEventListener('pointerlockchange',()=>{
+  if(!document.pointerLockElement&&walk.mouseLook){walk.mouseLook=false;document.getElementById('btnMouse').classList.remove('on')}
+});
+// on-screen hold buttons
+document.querySelectorAll('#walk [data-look],#walk [data-mv]').forEach(b=>{
+  const id=b.dataset.look?'l'+b.dataset.look:b.dataset.mv;
+  const on=e=>{e.preventDefault();walk.held.add(id)},off=()=>walk.held.delete(id);
+  b.addEventListener('pointerdown',on);
+  ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off));
+});
+document.getElementById('btnMouse').onclick=e=>{
+  walk.mouseLook=!walk.mouseLook;e.currentTarget.classList.toggle('on',walk.mouseLook);
+  if(!walk.mouseLook&&document.pointerLockElement)document.exitPointerLock();
+};
+document.getElementById('btnPanels').onclick=e=>{
+  document.body.classList.toggle('nopanels');
+  e.currentTarget.classList.toggle('on',!document.body.classList.contains('nopanels'));
+};
+document.getElementById('spd').onchange=e=>walk.mult=+e.target.value;
+document.getElementById('btnWalk').onclick=()=>{setTab('3d');enterWalk()};
+document.getElementById('exitWalk').onclick=exitWalk;
+
+/* ---------- Tabs: 3D is primary, P&ID is secondary ---------- */
+function setTab(t){
+  const pid=t==='pid';
+  document.getElementById('tab3d').classList.toggle('on',!pid);
+  document.getElementById('tabPid').classList.toggle('on',pid);
+  const w=document.getElementById('pidWrap'),fr=document.getElementById('pidFrame');
+  if(pid){if(!fr.src)fr.src=fr.dataset.src;if(walk.on)exitWalk()}
+  w.classList.toggle('on',pid);
+}
+document.getElementById('tab3d').onclick=()=>setTab('3d');
+document.getElementById('tabPid').onclick=()=>setTab('pid');
+// if this page is itself loaded inside the P&ID frame (wrong pid.html), hide the tab instead of nesting forever
+if(self!==top)document.getElementById('tabPid').style.display='none';
+addEventListener('message',e=>{
+  const m=e.data;if(!m)return;
+  if(m.type==='show3d'){setTab('3d');if(m.tag)focusTag(m.tag)}
+  else if(m.type==='state'&&m.states){STATES=m.states;updateBeacons();hudRefresh()}
+});
+
+/* ---------- Stage 6: 3D <-> P&ID link (data/tagmap.json maps P&ID tags to model groups) ---------- */
+let TAGMAP=null,STATES={},HUDKEY=null,HUDTAG=null,fly=null,pend=null,pidLoaded=false;
+const GROUPS={},REV={},BEACON={};
+const gkey=n=>n.replace(/_\d+$/,'');
+const pidFrame=document.getElementById('pidFrame'),hud=document.getElementById('hud');
+const pidSend=m=>{try{if(pidLoaded&&pidFrame.contentWindow)pidFrame.contentWindow.postMessage(m,'*')}catch(e){}};
+pidFrame.addEventListener('load',()=>{pidLoaded=true;pidSend({type:'lang',lang});if(pend){pidSend({type:'select',tag:pend});pend=null}});
+function openPid(tag){pend=tag;const fresh=!pidFrame.getAttribute('src');setTab('pid');if(!fresh&&pidLoaded){pidSend({type:'select',tag});pend=null}}
+const tagBox=tag=>{const m=TAGMAP&&TAGMAP.tags[tag];if(!m)return null;return groupsBox(m.g)};
+function groupsBox(keys){const b=new THREE.Box3();let any=false;for(const k of keys){const o=GROUPS[k];if(!o)continue;b.expandByObject(o);any=true}return any?b:null}
+/* highlight box (wireframe + pulsing fill) */
+const hlWire=new THREE.Box3Helper(new THREE.Box3(),0x00e5ff),hlFill=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:.2,depthWrite:false}));
+hlWire.visible=hlFill.visible=false;hlWire.renderOrder=hlFill.renderOrder=20;hlWire.material.depthTest=hlFill.material.depthTest=false;scene.add(hlWire,hlFill);
+function showHL(box){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()).multiplyScalar(1.04);
+  hlWire.box.copy(box);hlWire.box.expandByScalar(s.length()*.004);hlFill.position.copy(c);hlFill.scale.copy(s);hlWire.visible=hlFill.visible=true}
+const hideHL=()=>{hlWire.visible=hlFill.visible=false};
+function flyTo(box){
+  const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()),r=Math.max(s.x,s.y,s.z,world.size*.01);
+  const dir=camera.position.clone().sub(controls.target).normalize();if(dir.y<.3)dir.y=.5;dir.normalize();
+  const dist=Math.min(Math.max(r*2.4,world.size*.03),world.size*1.5);
+  fly={t0:performance.now(),dur:900,p0:camera.position.clone(),q0:controls.target.clone(),p1:c.clone().addScaledVector(dir,dist),q1:c};
+}
+canvas.addEventListener('pointerdown',()=>{fly=null},{capture:true});
+function focusTag(tag){
+  if(walk.on)exitWalk();setTab('3d');
+  const m=TAGMAP&&TAGMAP.tags[tag],box=m&&tagBox(tag);
+  if(!box){hudShow(null,tag,T('nomap')+tag);return false}
+  showHL(box);flyTo(box);hudShow(gkey(m.g[0]),tag);return true;
+}
+/* HUD: group title, live status, chips for every tag in the group (click = open in P&ID) */
+function stateOf(tag){const s=STATES[tag];return s?(s.a?{k:'alm',pri:s.a}:{k:s.s}):null}
+const SCOL={run:'#3fb950',off:'#8b949e',trip:'#d29922',alm1:'#f85149',alm2:'#ff9b3d',alm3:'#e3b341'};
+const colOf=st=>!st?'#58a6ff':st.k==='alm'?SCOL['alm'+st.pri]:SCOL[st.k];
+function hudShow(key,tag,msg){HUDKEY=key;HUDTAG=tag;hudRefresh(msg)}
+function hudRefresh(msg){
+  if(HUDTAG===null&&HUDKEY===null){hud.classList.remove('on');return}
+  const tags=HUDKEY?(REV[HUDKEY]||[]):[],main=HUDTAG&&TAGMAP&&TAGMAP.tags[HUDTAG],st=HUDTAG?stateOf(HUDTAG):null;
+  const title=main?`${HUDTAG} <small>${main.n}</small>`:(HUDTAG||HUDKEY||'');
+  hud.innerHTML=`<div class="h1"><span class="st" style="background:${colOf(st)}"></span>${title}${st?`<small>· ${T('st_'+st.k)}</small>`:''}<button class="x" id="hudx">✕</button></div>`+
+    (msg?`<div class="cap">${msg}</div>`:`<div class="cap">${T('group')}: ${HUDKEY} · ${tags.length} ${T('items')}</div><div class="tags">${tags.map(x=>`<button data-tag="${x}" class="${x===HUDTAG?'cur':''}">${x}</button>`).join('')}</div>`);
+  hud.classList.add('on');
+  document.getElementById('hudx').onclick=()=>{HUDKEY=HUDTAG=null;hideHL();hud.classList.remove('on')};
+  hud.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>openPid(b.dataset.tag));
+}
+/* click-to-pick in orbit mode */
+const pickRC=new THREE.Raycaster();let down=null;
+canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
+canvas.addEventListener('pointerup',e=>{
+  if(walk.on||!down||!TAGMAP)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;
+  if(moved>6||dt>600)return;pickAt(e.clientX,e.clientY);
+});
+function pickAt(cx,cy){
+  const r=canvas.getBoundingClientRect();pickRC.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1),camera);
+  const hit=pickRC.intersectObject(root,true)[0];if(!hit)return null;
+  for(let o=hit.object;o;o=o.parent){const k=gkey(o.name||'');if(REV[k]){const box=groupsBox([k]);showHL(box);hudShow(k,REV[k][0]);return k}}
+  return null;
+}
+/* status beacons above every mapped group (worst state wins: alarm P1..P3 > trip > stopped > running) */
+const beaconTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.beginPath();g.arc(32,32,26,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=5;g.strokeStyle='#0d1117';g.stroke();return new THREE.CanvasTexture(c)})();
+const beacons=new THREE.Group();scene.add(beacons);
+function groupState(key){let best=null,rank=-1;for(const t of REV[key]||[]){const s=stateOf(t);if(!s)continue;const r=s.k==='alm'?10-s.pri+10:s.k==='trip'?5:s.k==='off'?2:1;if(r>rank){rank=r;best=s}}return best}
+function buildBeacons(){
+  for(const key in REV){const b=groupsBox([key]);if(!b)continue;
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:beaconTex,color:0x58a6ff,sizeAttenuation:false,depthTest:false,transparent:true}));
+    sp.scale.setScalar(.022);sp.renderOrder=30;sp.position.set((b.min.x+b.max.x)/2,b.max.y+world.size*.012,(b.min.z+b.max.z)/2);beacons.add(sp);BEACON[key]=sp}
+}
+function updateBeacons(){for(const k in BEACON){const st=groupState(k);BEACON[k].material.color.set(colOf(st));BEACON[k].userData.alarm=st&&st.k==='alm'?st.pri:0}}
+document.getElementById('btnBeacon').onclick=e=>{beacons.visible=!beacons.visible;e.currentTarget.classList.toggle('on',beacons.visible)};
+function linkFrame(now){
+  if(fly){const k=Math.min(1,(now-fly.t0)/fly.dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.q0,fly.q1,e);if(k>=1)fly=null}
+  if(hlFill.visible)hlFill.material.opacity=.14+.1*Math.sin(now/260);
+  for(const k in BEACON){const a=BEACON[k].userData.alarm;BEACON[k].scale.setScalar(a?.022*(1+.35*(a===1?1:.6)*Math.max(0,Math.sin(now/(a===1?150:300)))):.022)}
+}
+async function initLink(){
+  try{
+    TAGMAP=await (await fetch('data/tagmap.json')).json();
+    root.traverse(o=>{const n=o.name;if(n&&!/^Object_\d+$/.test(n)){const k=gkey(n);if(!GROUPS[k])GROUPS[k]=o}});
+    for(const [tag,m] of Object.entries(TAGMAP.tags))for(const g of m.g)if(GROUPS[g]){(REV[g]=REV[g]||[]).includes(tag)||REV[g].push(tag)}
+    buildBeacons();updateBeacons();
+  }catch(e){console.warn('3D link unavailable:',e)}
+}
+window.VH3D={focusTag,openPid,pickAt,flying:()=>!!fly,groups:()=>Object.keys(GROUPS),rev:()=>REV,states:()=>STATES,beaconColor:k=>BEACON[k]?'#'+BEACON[k].material.color.getHexString():null,cam:()=>camera.position.toArray(),tgt:()=>controls.target.toArray(),project:k=>{const b=groupsBox([k]);if(!b)return null;const v=b.getCenter(new THREE.Vector3()).project(camera),r=canvas.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]}};
+
+/* ---------- Main loop: never cancelled, so nothing can "freeze" ---------- */
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.1);
+  linkFrame(performance.now());
+  if(walk.on)applyWalk(dt);else controls.update();
+  renderer.render(scene,camera);
+});
+
+loadAll().then(()=>{document.getElementById('loader').classList.add('done');initLink()})
+  .catch(err=>{console.error(err);document.getElementById('lmsg').textContent=T('back')+err.message;document.getElementById('lmsg').style.color='#f85149'});
+</script>
+</body>
+</html>

@@ -1,0 +1,504 @@
+{
+ "version": 1,
+ "note": "Maps P&ID tags to groups (node names without the trailing _N index) of the GLB model. Several tags may share a group; tank/product assignment follows the nearest bund (T1xx crude, T3xx gasoline, T5xx middle distillates, T4xx diesel, T2xx intermediate/VGO, T7xx components/fuel oil, S1 LPG) and is an assumption you can edit freely. Validate with tools/tagmap_check.py.",
+ "tags": {
+  "PL-001": {
+   "g": [
+    "pipetrack_crude"
+   ],
+   "u": "sto",
+   "n": "Crude Receipt (Jetty)"
+  },
+  "TK-6001": {
+   "g": [
+    "tank_T101"
+   ],
+   "u": "sto",
+   "n": "Crude Tank A"
+  },
+  "TK-6002": {
+   "g": [
+    "tank_T102"
+   ],
+   "u": "sto",
+   "n": "Crude Tank B"
+  },
+  "P-6001": {
+   "g": [
+    "pipetrack_crude"
+   ],
+   "u": "sto",
+   "n": "Crude Transfer Pump"
+  },
+  "TK-6010": {
+   "g": [
+    "tank_T301"
+   ],
+   "u": "sto",
+   "n": "Naphtha Tank"
+  },
+  "TK-6014": {
+   "g": [
+    "tank_T501"
+   ],
+   "u": "sto",
+   "n": "Kerosene Tank"
+  },
+  "TK-6012": {
+   "g": [
+    "tank_T401"
+   ],
+   "u": "sto",
+   "n": "Diesel Tank"
+  },
+  "TK-6015": {
+   "g": [
+    "tank_T201"
+   ],
+   "u": "sto",
+   "n": "VGO Tank"
+  },
+  "TK-6013": {
+   "g": [
+    "tank_T701"
+   ],
+   "u": "sto",
+   "n": "Fuel Oil Tank"
+  },
+  "SPH-001": {
+   "g": [
+    "sphere_S1"
+   ],
+   "u": "sto",
+   "n": "LPG/NGL Sphere"
+  },
+  "P-6010": {
+   "g": [
+    "pipetrack_tanks"
+   ],
+   "u": "sto",
+   "n": "Naphtha Export Pump"
+  },
+  "P-6011": {
+   "g": [
+    "pipetrack_tanks"
+   ],
+   "u": "sto",
+   "n": "Kerosene Export Pump"
+  },
+  "P-6012": {
+   "g": [
+    "pipetrack_tanks"
+   ],
+   "u": "sto",
+   "n": "Diesel Export Pump"
+  },
+  "P-6013": {
+   "g": [
+    "pipetrack_tanks"
+   ],
+   "u": "sto",
+   "n": "VGO Export Pump"
+  },
+  "P-6014": {
+   "g": [
+    "pipetrack_tanks"
+   ],
+   "u": "sto",
+   "n": "Fuel Oil Export Pump"
+  },
+  "P-6015": {
+   "g": [
+    "pipetrack_tanks"
+   ],
+   "u": "sto",
+   "n": "LPG Export Pump"
+  },
+  "EXP-001": {
+   "g": [
+    "truck_loading_rack"
+   ],
+   "u": "sto",
+   "n": "Export Header"
+  },
+  "P-1001": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "cdu",
+   "n": "Crude Charge Pump"
+  },
+  "FV-1001": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "cdu",
+   "n": "Crude Flow Control Valve"
+  },
+  "E-1001": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "cdu",
+   "n": "Crude / Bottoms Preheat Exchanger"
+  },
+  "F-1001": {
+   "g": [
+    "cdu_crude_heater"
+   ],
+   "u": "cdu",
+   "n": "Crude Heater Furnace"
+  },
+  "T-1001": {
+   "g": [
+    "cdu_atmospheric_column"
+   ],
+   "u": "cdu",
+   "n": "Crude Distillation Column"
+  },
+  "E-1003": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "cdu",
+   "n": "Overhead Condenser"
+  },
+  "V-1001": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "cdu",
+   "n": "Overhead Receiver"
+  },
+  "K-1001": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "cdu",
+   "n": "Fuel Gas Compressor"
+  },
+  "P-1002": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "cdu",
+   "n": "Reflux / Naphtha Pump"
+  },
+  "P-1003": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "cdu",
+   "n": "Kerosene Pump"
+  },
+  "P-1004": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "cdu",
+   "n": "Diesel Pump"
+  },
+  "P-1005": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "cdu",
+   "n": "Atm. Bottoms Pump"
+  },
+  "PSV-1001": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "cdu",
+   "n": "Receiver Relief Valve"
+  },
+  "F-1002": {
+   "g": [
+    "cdu_vacuum_heater"
+   ],
+   "u": "vdu",
+   "n": "VDU Heater"
+  },
+  "T-1002": {
+   "g": [
+    "cdu_vacuum_column"
+   ],
+   "u": "vdu",
+   "n": "Vacuum Column"
+  },
+  "E-1010": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "vdu",
+   "n": "Vacuum Overhead Cooler"
+  },
+  "EJ-001": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "vdu",
+   "n": "Steam Ejector System"
+  },
+  "V-1005": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "vdu",
+   "n": "Vacuum Slop Drum"
+  },
+  "P-1011": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "vdu",
+   "n": "Slop Pump"
+  },
+  "P-1006": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "vdu",
+   "n": "VGO Pump"
+  },
+  "P-1007": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "vdu",
+   "n": "Vacuum Residue Pump"
+  },
+  "E-1011": {
+   "g": [
+    "cdu_equipment"
+   ],
+   "u": "vdu",
+   "n": "Residue Cooler"
+  },
+  "H2-001": {
+   "g": [
+    "smr_psa"
+   ],
+   "u": "ht",
+   "n": "Hydrogen Header"
+  },
+  "P-2001": {
+   "g": [
+    "hydrotreater_1"
+   ],
+   "u": "ht",
+   "n": "HT Feed Pump"
+  },
+  "E-2001": {
+   "g": [
+    "hydrotreater_1"
+   ],
+   "u": "ht",
+   "n": "Feed / Effluent Exchanger"
+  },
+  "F-2001": {
+   "g": [
+    "hydrotreater_1"
+   ],
+   "u": "ht",
+   "n": "Charge Heater"
+  },
+  "R-2001": {
+   "g": [
+    "hydrotreater_1"
+   ],
+   "u": "ht",
+   "n": "Hydrotreater Reactor"
+  },
+  "AC-2001": {
+   "g": [
+    "hydrotreater_1"
+   ],
+   "u": "ht",
+   "n": "Effluent Air Cooler"
+  },
+  "V-2001": {
+   "g": [
+    "hydrotreater_1"
+   ],
+   "u": "ht",
+   "n": "HP Separator"
+  },
+  "K-2001": {
+   "g": [
+    "hydrotreater_1"
+   ],
+   "u": "ht",
+   "n": "H2 Recycle Compressor"
+  },
+  "V-2002": {
+   "g": [
+    "hydrotreater_1"
+   ],
+   "u": "ht",
+   "n": "LP Separator"
+  },
+  "P-2002": {
+   "g": [
+    "hydrotreater_1"
+   ],
+   "u": "ht",
+   "n": "HT Product Pump"
+  },
+  "T-3001": {
+   "g": [
+    "amine_unit"
+   ],
+   "u": "am",
+   "n": "Amine Absorber"
+  },
+  "E-3001": {
+   "g": [
+    "amine_unit"
+   ],
+   "u": "am",
+   "n": "Lean / Rich Exchanger"
+  },
+  "T-3003": {
+   "g": [
+    "amine_unit"
+   ],
+   "u": "am",
+   "n": "Amine Regenerator"
+  },
+  "E-3004": {
+   "g": [
+    "amine_unit"
+   ],
+   "u": "am",
+   "n": "Regen. Overhead Condenser"
+  },
+  "V-3001": {
+   "g": [
+    "amine_unit"
+   ],
+   "u": "am",
+   "n": "Acid Gas Drum"
+  },
+  "SRU-001": {
+   "g": [
+    "sru_unit"
+   ],
+   "u": "am",
+   "n": "Sulfur Recovery Unit"
+  },
+  "E-3003": {
+   "g": [
+    "amine_unit"
+   ],
+   "u": "am",
+   "n": "Regen. Reboiler"
+  },
+  "E-3002": {
+   "g": [
+    "amine_unit"
+   ],
+   "u": "am",
+   "n": "Lean Amine Cooler"
+  },
+  "P-3001": {
+   "g": [
+    "amine_unit"
+   ],
+   "u": "am",
+   "n": "Amine Circulation Pump"
+  },
+  "P-5001": {
+   "g": [
+    "utility_boiler_house"
+   ],
+   "u": "ut",
+   "n": "Boiler Feed Water Pump"
+  },
+  "U-5001": {
+   "g": [
+    "utility_boiler_house"
+   ],
+   "u": "ut",
+   "n": "Steam Boiler"
+  },
+  "STM-001": {
+   "g": [
+    "utility_boiler_house"
+   ],
+   "u": "ut",
+   "n": "HP Steam Header"
+  },
+  "FG-001": {
+   "g": [
+    "utility_boiler_house"
+   ],
+   "u": "ut",
+   "n": "Fuel Gas Header"
+  },
+  "U-5002": {
+   "g": [
+    "cooling_tower_1",
+    "cooling_tower_2"
+   ],
+   "u": "ut",
+   "n": "Cooling Tower"
+  },
+  "P-5002": {
+   "g": [
+    "cooling_water"
+   ],
+   "u": "ut",
+   "n": "Cooling Water Pump"
+  },
+  "CWH-001": {
+   "g": [
+    "cooling_water"
+   ],
+   "u": "ut",
+   "n": "CW Supply Header"
+  },
+  "U-5003": {
+   "g": [
+    "utility_boiler_house"
+   ],
+   "u": "ut",
+   "n": "Instrument Air Compressor"
+  },
+  "V-5001": {
+   "g": [
+    "utility_boiler_house"
+   ],
+   "u": "ut",
+   "n": "Air Receiver"
+  },
+  "U-5004": {
+   "g": [
+    "utility_boiler_house"
+   ],
+   "u": "ut",
+   "n": "Nitrogen Generator"
+  },
+  "V-1004": {
+   "g": [
+    "flare_stack"
+   ],
+   "u": "ut",
+   "n": "Flare KO Drum"
+  },
+  "U-7001": {
+   "g": [
+    "flare_stack"
+   ],
+   "u": "ut",
+   "n": "Flare Stack"
+  },
+  "U-7002": {
+   "g": [
+    "wastewater"
+   ],
+   "u": "ut",
+   "n": "Wastewater Treatment"
+  }
+ }
+}
