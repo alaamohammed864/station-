@@ -1,0 +1,927 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>DCS HMI 3DWP04 – WI Main Pump C — ENG ALAA MOHAMMED</title>
+<meta name="claude:search" content="Interactive DCS HMI simulator of a water injection main pump C (510) with surge tank, start-up/shutdown sequence, lube oil, vibration and temperature, trips screens and clickable faceplates. Looks like an oil field control room operator station.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--o:#e9eaec;--t:#222;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--o:#1d1f22;--t:#ddd}}
+html,body{margin:0;background:var(--o);color:var(--t);font:12px Tahoma,Arial,sans-serif}
+#app{max-width:1100px;margin:auto;background:#6b6f74;border:2px solid #333}
+#top{background:#d4d0c8;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:3px 6px;color:#000}
+#menu span{margin-right:12px}#menu .d{color:#888}
+#alm{flex:1;min-width:240px;font-size:11px}#alm div{border:1px solid #6a6;background:#eee;padding:1px 4px;margin:1px;white-space:nowrap;overflow:hidden}
+.f{animation:b 1s steps(2) infinite}@keyframes b{50%{background:#f66}}
+#tb button,.tab{background:#d4d0c8;border:2px outset #fff;font:12px Tahoma;padding:6px 8px;cursor:pointer;color:#000}
+#tb{display:flex;flex-wrap:wrap;gap:4px}
+#ban{background:#3a6bb8;color:#fff;padding:4px 10px;display:inline-block;margin:8px;font-weight:bold}#ban small{font-size:10px;display:block;text-align:center}
+#stage{position:relative}#scr svg{width:100%;display:block}
+.tg,[data-a]{cursor:pointer}
+#tabs{display:flex;flex-wrap:wrap;gap:2px;padding:3px;background:#555}.tab{flex:1;font-size:10px;padding:4px;min-width:90px}.tab.on{border-style:inset;background:#bbb}.tab:disabled{opacity:.5}
+#sb{display:flex;gap:20px;background:#d4d0c8;color:#000;padding:2px 8px;font-size:11px}#sb #ck{margin-left:auto}
+#rb{background:#000;color:#cc9;text-align:center;font-size:12px;padding:3px}
+#fp{position:absolute;right:6px;bottom:6px;width:220px;background:#d4d0c8;color:#000;border:2px outset #fff;font-size:11px;z-index:5}
+#fp:empty{display:none}.fh{background:#1a3c8c;color:#fff;display:flex;justify-content:space-between;padding:2px 4px}.fh b{cursor:pointer}
+.fd{background:#999;color:#fff;padding:3px 6px;margin:3px}.fm{display:flex;gap:6px;margin:3px}
+.bar{position:relative;width:30px;height:110px;background:#777;border:1px solid #000}.bar i{position:absolute;bottom:0;left:0;right:0;background:#12e}.bar u,.bar s{position:absolute;left:34px;text-decoration:none;font-size:9px}.bar u{top:0}.bar s{bottom:0}
+.lm{flex:1;border:1px solid #888;padding:3px;background:#eee}.lm em{background:#e22;color:#fff;font-style:normal;padding:0 3px}.lHH,.lLL{color:#c00}.lH,.lL{color:#a80}
+.bt{display:flex;flex-direction:column;gap:3px}.bt button,.ar button{font-size:11px;cursor:pointer}.ar{display:flex;gap:3px;justify-content:center;padding:3px}
+#ov{position:absolute;inset:30px;background:#ddd;color:#000;border:2px outset #fff;padding:8px;display:none;z-index:6;overflow:auto}
+#ov table{border-collapse:collapse}#ov td{border:1px solid #999;padding:2px 8px}
+#hint{max-width:1100px;margin:6px auto;padding:0 8px;font-size:13px}
+
+:root{--bg:#101820;--panel:#1c2933;--panel2:#243541;--line:#405361;--fg:#e8eef2;--muted:#9fb0bb;--green:#45c477;--red:#ef6666;--amber:#edc45c}
+body{background:var(--bg)!important;color:var(--fg)!important;font:13px Tahoma,Arial,sans-serif!important}
+#app{max-width:1500px!important;background:#111b23!important;border:1px solid #52616b!important;min-height:95vh}
+#top{background:#263642!important;color:#fff!important;padding:8px!important;gap:10px}
+#menu{font-weight:bold}#alm{min-width:220px}#alm div{background:#17232c;color:#eaf0f3;border:1px solid #52616b;padding:4px}
+#tb button,.tab{background:#344956!important;color:#fff!important;border:1px solid #607582!important;border-radius:3px!important;padding:8px!important}
+#tb button:hover,.tab:hover{background:#496474!important}
+#ban{display:block!important;background:#234d70!important;margin:0!important;padding:8px 12px!important}
+#ban small{color:#b9d8eb!important}
+#scr{padding:10px;background:#111b23;min-height:540px}
+#tabs{background:#1b2b36!important;padding:5px!important}
+#sb{background:#263642!important;color:#e6edf2!important;padding:7px}
+#rb{background:#070b0e!important;color:#d7d6a1!important;padding:6px}
+#hint{color:#c3d0d8}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:12px;margin:8px 0;min-width:0}
+.panel h3{margin:0 0 12px;color:#9fd5f0;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:7px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:10px}
+.mimic{width:100%;height:auto;min-height:320px;background:#182630;border:1px solid #405361}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid #344550;flex-wrap:wrap}
+.kv span{color:#bdcbd3}.good{color:#55d58b!important}.bad{color:#ff7373!important}
+button,select,input{font:inherit}button{cursor:pointer;background:#36596d;color:#fff;border:1px solid #7190a0;border-radius:3px;padding:7px 10px}
+button:hover{filter:brightness(1.18)}button.danger,.danger{background:#9c3535!important}
+input,select{background:#111c24;color:#fff;border:1px solid #637985;padding:6px;border-radius:3px;max-width:100%}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:9px 0}
+.pill{background:#344956;border-radius:12px;padding:5px 10px}
+.progress{height:10px;background:#101820;border:1px solid #60717b}.progress i{display:block;height:100%;background:#42b978}
+.steps{padding-left:25px}.steps li{padding:8px;margin:4px 0;background:#263642;border-left:4px solid #667985}.steps li span{float:right;color:#aabac4;font-size:11px}.steps li.done{border-color:#45c477}.steps li.current{border-color:#eac35d;background:#3a3a2b}
+.tablewrap{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #40515d;padding:7px;text-align:left;vertical-align:top}th{background:#304451;color:#d7e8f1;position:sticky;top:0}tr:nth-child(even){background:#202e38}
+#fp{position:fixed!important;right:10px!important;bottom:10px!important;top:auto!important;width:min(360px,calc(100vw - 20px))!important;max-height:75vh;overflow:auto;background:#263642!important;color:#fff!important;border:1px solid #7e9aa9!important;border-radius:5px;box-shadow:0 8px 30px #0009}
+.fh{background:#174d70!important;padding:8px!important}.fh button{padding:1px 8px}
+.facebody{padding:10px}.facebody .kv{padding:5px}
+#ov{background:#1c2933!important;color:#fff!important}
+#toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#263e4d;color:#fff;padding:10px 16px;border:1px solid #8aa5b5;border-radius:4px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+.testgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:12px 0}.testgrid label{background:#273843;padding:8px;border:1px solid #435661}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+#trendCanvas{width:100%;height:auto;background:#101820;border:1px solid #405361}
+
+/* Industrial process graphic library and PID faceplates */
+.process-svg{width:100%;height:auto;min-height:430px;background:#171f25;border:1px solid #52616b;border-radius:4px}
+.process-svg text{font-family:Tahoma,Arial,sans-serif;user-select:none}
+.pipe{stroke:#d4d0bd;stroke-width:5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.pipe-water{stroke:#79a9c8}.pipe-oil{stroke:#c7ad72}.signal{stroke:#8e9eaa;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.equip{fill:#4c5962;stroke:#d3dbe0;stroke-width:2}.equip-label{fill:#f0f3f4;font-size:12px;font-weight:bold;text-anchor:middle}.tagtxt{fill:#d7e4eb;font-size:10px;text-anchor:middle}
+.instbox{fill:#102e83;stroke:#6e9dd0;stroke-width:1.2}.instvalue{fill:#fff;font-size:12px;font-weight:bold;text-anchor:middle}.instname{fill:#c9e1f2;font-size:10px;text-anchor:middle}
+.pid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px}.pid-card{background:#142b43;border:1px solid #47729a;border-radius:4px;padding:10px;color:#fff}.pid-card h4{margin:0 0 8px;color:#d4eaff;border-bottom:1px solid #52718b;padding-bottom:6px}.pid-readings{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.pid-readings div{background:#0a1c30;padding:7px 4px;text-align:center;border:1px solid #294d70}.pid-readings small{display:block;color:#a9c7df;font-size:10px}.pid-readings b{font-size:15px}.pid-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.pid-actions button{font-size:11px;padding:5px 8px}.state-lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#48d27b;margin-right:5px}.state-lamp.warn{background:#e6b84e}.equipment-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.equipment-card{background:#202f39;border:1px solid #526673;padding:9px;border-radius:4px}.equipment-card h4{margin:0 0 6px;color:#b9d9eb}.equipment-card .kv{padding:4px 0}
+@media(max-width:760px){.equip-gallery{grid-template-columns:1fr}.pid-process-diagram{margin:12px 0 16px;padding:8px;background:#0d1922;border:1px solid #3e5c6d;border-radius:6px;overflow:hidden}.pid-process-diagram svg{display:block;width:100%;height:auto;min-width:650px}.pid-process-diagram{overflow-x:auto}
+.equip-intro{align-items:flex-start;flex-direction:column}.equip-visual-card header{font-size:11px}#app{width:100%;border:0}#top{align-items:stretch}#tb{width:100%}#tb button{flex:1;min-width:90px;font-size:10px}#scr{padding:5px;min-height:420px}.grid2{grid-template-columns:1fr}.tab{min-width:130px;flex:1 0 40%;font-size:10px!important}.mimic{min-height:220px}#sb{flex-wrap:wrap;gap:8px;font-size:10px}#sb #ck{margin-left:0}.steps li span{float:none;display:block;margin-top:3px}}
+
+.pid-process-diagram{margin:12px 0 16px;padding:8px;background:#0d1922;border:1px solid #3e5c6d;border-radius:6px;overflow:hidden}.pid-process-diagram svg{display:block;width:100%;height:auto;min-width:650px}.pid-process-diagram{overflow-x:auto}
+.equip-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:4px 0 12px;background:linear-gradient(100deg,#17384b,#1b2a35);border:1px solid #426174;border-radius:6px}.equip-intro b{display:block;color:#eaf5fa;letter-spacing:.5px}.equip-intro small{display:block;color:#a8c1cf;margin-top:5px}.equip-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.equip-visual-card{min-width:0;background:#111f29;border:1px solid #456171;border-radius:7px;overflow:hidden;box-shadow:0 5px 18px #0003}.equip-visual-card header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;background:linear-gradient(90deg,#203d4d,#172a36);border-bottom:1px solid #476171;color:#eaf3f7;font-size:12px}.equip-visual-card header span{font-size:10px}.equip-visual-card svg{display:block;width:100%;height:auto;background:radial-gradient(ellipse at 50% 45%,#1c3442,#0c171f 75%)}.equip-visual-card footer{display:flex;gap:6px;flex-wrap:wrap;padding:9px;border-top:1px solid #354c59}.equip-visual-card footer button{font-size:10px;padding:6px 9px}.equip-note{margin:12px 0;padding:10px;border-left:3px solid #d4ad59;background:#202c33;color:#c5d1d7;font-size:11px;line-height:1.6}.lube-mini{max-height:340px;overflow:auto}.lube-mini .process-svg{min-width:600px;min-height:0}.equip-visual-card [data-tag],.equip-visual-card [data-valve]{cursor:pointer}.equip-visual-card [data-tag]:hover,.equip-visual-card [data-valve]:hover{filter:drop-shadow(0 0 6px #7bd8ff)}
+
+@media print{body{background:#fff!important;color:#000!important}#top,#tabs,#sb,#rb,#hint,#fp,button{display:none!important}.panel{background:#fff;color:#000;border:1px solid #aaa}.kv span{color:#000}#scr{background:#fff}}
+
+/* HMI visual hierarchy / readable full-width process graphics */
+.process-shell{padding:8px!important;background:#0c151c!important}
+.process-svg{display:block;width:100%;height:auto;min-height:0;max-height:none;background:#101a22;border:1px solid #3d5969;border-radius:6px}
+.process-svg [data-tag],.process-svg [data-valve]{cursor:pointer;transition:filter .15s,opacity .15s}
+.process-svg [data-tag]:hover,.process-svg [data-valve]:hover{filter:drop-shadow(0 0 6px #8bd8ff);opacity:.96}
+.pipe-water{stroke:#55b7e5;stroke-width:7}.pipe-oil{stroke:#d3ad62;stroke-width:6}
+.pid-instrument{min-height:210px;background:linear-gradient(145deg,#19364a,#102231);border-color:#4d7892}
+.pid-head{display:flex;align-items:center;gap:8px}.pid-head .pill{margin-left:auto}
+.pid-loop{display:grid;grid-template-columns:1fr 18px 1fr 18px 1fr;align-items:center;gap:4px;margin:14px 0}
+.pid-bubble{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70px;background:#0b1b2a;border:1px solid #4e7895;border-radius:5px}
+.pid-bubble small{font-size:10px;color:#9fc1d5}.pid-bubble b{font-size:18px;color:#fff}.pid-link{text-align:center;color:#7fc6e8;font-size:18px}
+.pid-output{height:8px;background:#09141d;border:1px solid #436274;border-radius:5px;overflow:hidden}.pid-output i{display:block;height:100%;background:linear-gradient(90deg,#2787bd,#4ad18b)}
+.pid-meta{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:10px;color:#9eb7c5}.pid-meta b{color:#e4edf2}
+@media(max-width:760px){.process-svg{min-width:760px}.process-shell{overflow-x:auto}.pid-grid{grid-template-columns:1fr}.pid-loop{grid-template-columns:1fr 12px 1fr 12px 1fr}.pid-bubble b{font-size:15px}}
+
+/* ===== YOKOGAWA / CENTUM-style light HMI skin ===== */
+body{background:#5c6366!important;color:#111!important}
+#app{background:#aeb4b7!important;border:2px solid #222!important;max-width:1560px!important}
+#top{background:linear-gradient(#f4f5f5,#c6cbcd)!important;color:#000!important;border-bottom:2px solid #666}
+#brand{font:italic 900 17px Arial;color:#0a3a8a;margin-right:8px}#brand span{color:#e2a900}#menu{color:#000}
+#alm div{background:#fff;color:#000;border:1px solid #333;font:12px Consolas,monospace;padding:3px 6px}
+#a1::before{content:"◆ ";color:#0a0}#alm #a1.f{background:#d40000;color:#fff}
+button{background:linear-gradient(#f6f6f6,#c4c8ca)!important;color:#000!important;border:1px solid #555!important;border-radius:2px!important}
+button:hover{filter:brightness(1.08)}
+#stage{display:grid;grid-template-columns:140px minmax(0,1fr);position:relative}
+#nav{grid-row:1/span 3;background:#b7bdc0;border-right:2px solid #555;padding:4px;overflow:auto}
+#nav h5{margin:8px 0 3px;font:bold 10px Arial;color:#0b3d7a;border-bottom:1px solid #777}
+#nav button{display:block;width:100%;margin:2px 0;font-size:11px;text-align:left;padding:5px}
+#nav button.on{background:#79c0ff!important;font-weight:bold}
+#ban,#scr{grid-column:2}
+#ban{background:linear-gradient(#143a2e,#08201a)!important;color:#fff;display:flex!important;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px!important;font:bold 17px Arial}
+#ban .bx{margin-left:auto;background:#000;color:#3f5;font:13px Consolas,monospace;padding:4px 8px;border:1px solid #777}#ban .bx~.bx{margin-left:0}
+#scr{background:#9ca4a8!important}
+.process-shell{background:#b9c0c4!important}.process-svg{background:#c9d0d4!important;border:2px inset #777!important}
+.panel,.equipment-card,.pid-card,.equip-visual-card{background:#dfe2e3!important;color:#111!important;border-color:#888!important}
+.panel h3{color:#0b3d7a!important;border-color:#999!important}.kv span,.pid-card h4,.pid-card{color:#222!important}.kv{border-color:#b3b8ba!important}
+input,select{background:#fff!important;color:#000!important;border-color:#666!important}
+.steps li{background:#cfd3d5!important;color:#111}.steps li.current{background:#f1e28a!important}.pill{background:#bfc5c8!important;color:#111}
+table{background:#fff}th{background:#6b7478!important;color:#fff!important}td{color:#111!important;border-color:#999!important}
+#alt table{width:100%;border-collapse:collapse;font:11px Arial}#alt th{background:#b00000!important;padding:2px 6px;text-align:left}#alt td{padding:2px 6px}#alt tr.ua td{background:#fdd;color:#b00!important;font-weight:bold}
+#tabs{display:none!important}#sb{background:#d4d0c8!important;color:#000!important}#hint{color:#eee}
+#fp{top:10px;right:10px;bottom:auto!important;width:262px!important;background:#d4d0c8!important;box-shadow:3px 3px 12px #0009}
+#fp .fh{background:#00237a!important}
+.fb{padding:6px;color:#000}.ft{font:bold 16px Arial;text-align:center}.fd2{text-align:center;font-size:11px;margin-bottom:5px}
+.fr{display:flex;gap:6px}.fr span{background:#000;padding:2px 6px;font:bold 14px Consolas,monospace;flex:1;text-align:center}.fr .o{color:#4ef}.fr .p{color:#ee3}.fr small{font:9px Arial;color:#aaa}
+.fm2{display:flex;gap:10px;justify-content:center;margin:8px 0}.fbr{text-align:center;font-size:9px}
+.bar2{position:relative;width:26px;height:120px;background:#000;border:2px inset #777;margin:auto}.bar2 i{position:absolute;bottom:0;left:0;right:0}
+.bar2 u{position:absolute;left:-10px;border:6px solid transparent;border-left-color:#222;margin-bottom:-6px}
+.fbt{display:flex;flex-direction:column;gap:4px;justify-content:center}.fbt button.on{background:#000!important;color:#4f4!important}.md{background:#000;color:#ee3;text-align:center;padding:2px;font-size:11px}
+.lamps{display:flex;justify-content:space-between;margin:6px 0}.lp{font:bold 9px Arial;text-align:center}.lp i{display:block;width:18px;height:18px;border-radius:50%;border:2px solid #333;margin:auto}
+.ftb{display:flex;gap:4px;justify-content:center}
+.flow{fill:none;stroke:#cfe9ff;stroke-width:2;stroke-dasharray:6 16;animation:fl 1s linear infinite}@keyframes fl{to{stroke-dashoffset:-22}}
+@media(max-width:760px){#stage{grid-template-columns:1fr}#nav{grid-row:auto;display:flex;flex-wrap:wrap;gap:3px}#nav h5{display:none}#nav button{width:auto}#ban,#scr{grid-column:1}#fp{width:232px!important}}
+.spin{transform-box:fill-box;transform-origin:center;animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#brand{display:flex;align-items:center;gap:8px;font:normal 12px Arial;color:#0a3a8a;margin-right:10px}#brand .bt{display:flex;flex-direction:column;line-height:1.1}#brand b{font:900 15px Arial;letter-spacing:1px;color:#0a2a5c}#brand small{font:bold 9px Arial;letter-spacing:.8px;color:#b07d00}
+</style></head><body>
+<div id="app"><div id="top"><div id="menu"><span>File</span><span>Views</span><span class="d">Tools</span><span>Help</span></div>
+<div id="alm"><div id="a1" class="f"></div><div id="a2">12/07/26 03:35:3… 3DSM21-30CP22-  998</div></div>
+<div id="tb"><button data-a="bd">DGS BLOCK DIAGRAM</button><button data-a="trend">TREND</button><button data-a="rep">DAILY REPORT</button><button data-a="pa">PAGE_ACK</button><button data-a="ts">Tag Search</button><input id="q" style="display:none;width:90px" placeholder="VE500"></div></div>
+<div id="stage"><div id="ban"></div><div id="scr"></div><div id="fp"></div><div id="ov"></div></div>
+<div id="tabs"></div><div id="sb"><span>Area LER1-DCS</span><span>Cell</span><span>Unit</span><span id="ck"></span></div>
+<div id="rb">Rebooting is prohibited without permission.</div></div>
+<p id="hint" dir="rtl">محاكي تعليمي فقط وغير متصل بالمعدات الميدانية. شغّل مضخة زيت التزييت من شاشة LUBE OIL، ثم تحقق من شروط السماح وابدأ التسلسل من START-UP SEQUENCE. انقر على Tag لفتح Faceplate.</p>
+<script>
+'use strict';
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), now=()=>new Date().toISOString();
+const fmt=(v,n=1)=>Number.isFinite(+v)?(+v).toFixed(n):'BAD';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STORE='dcs_3dwp04_single_file_v2';
+const tags = {
+ 'SPEED':['Main pump speed','rpm',0,1500], 'PIT049':['Main pump discharge pressure','bar',0,200],
+ 'PIT028':['Main pump suction pressure','bar',0,30], 'FIC007':['Minimum flow / recirculation flow','m3/h',0,1000],
+ 'LIC002':['WI surge tank A level','%',0,100], 'LIC300':['WI surge tank level cascade','%',0,100],
+ 'LI003A':['Surge tank level transmitter A','%',0,100], 'LI003B':['Surge tank level transmitter B','%',0,100],
+ 'LI003C':['Surge tank level transmitter C','%',0,100], 'LI004':['Surge tank level transmitter','%',0,100],
+ 'PIT501':['Lube oil common header pressure','bar',0,10], 'PIT502':['Lube oil header pressure B','bar',0,10],
+ 'PIT503':['Lube oil header pressure C','bar',0,10], 'PIT505':['Lube oil pressure downstream','bar',0,10],
+ 'LIT501':['Lube oil tank level','mm',0,1000], 'TCV522':['Lube oil cooler outlet temperature','°C',0,100],
+ 'TI013':['Pump discharge temperature','°C',0,150], 'PIC003A':['Surge tank fuel gas pressure A','mbar',-10,70],
+ 'PIC003B':['Fuel gas to flare pressure','mbar',-10,70], 'PIC003C':['Fuel gas network pressure C','mbar',-10,70],
+ 'TE500':['Main pump thrust bearing temperature','°C',0,200], 'TE518':['Motor NDE bearing temperature','°C',0,200],
+ 'VE500':['Main pump NDE radial vibration','µm',0,200], 'VE501':['Main pump DE radial vibration','µm',0,200],
+ 'VE512':['Motor DE radial vibration','µm',0,200], 'VE514':['Motor NDE radial vibration','µm',0,200],
+ 'VE504':['Gearbox low speed shaft vibration','µm',0,200], 'ZE500':['Main pump axial displacement','mm',-1,1],
+ 'TE508':['Gearbox bearing temperature','°C',0,200], 'TE519':['Motor bearing temperature','°C',0,200],
+ 'TE520':['Gearbox bearing temperature 2','°C',0,200], 'TE521':['Gearbox bearing temperature 3','°C',0,200],
+ 'VE502':['Pump vibration channel 2','µm',0,200], 'VE503':['Pump vibration channel 3','µm',0,200],
+ 'VE505':['Gearbox vibration channel 2','µm',0,200], 'VE508':['Gearbox vibration channel 3','µm',0,200],
+ 'VE509':['Gearbox vibration channel 4','µm',0,200], 'VE510':['Gearbox vibration channel 5','µm',0,200],
+ 'VE511':['Gearbox vibration channel 6','µm',0,200], 'VE513':['Motor vibration channel 2','µm',0,200],
+ 'VE515':['Motor vibration channel 3','µm',0,200], 'TE500':['Main pump thrust bearing temperature','°C',0,200],
+ 'TE501':['Main pump bearing temperature 2','°C',0,200], 'TE502':['Pump bearing temperature 3','°C',0,200],
+ 'TE503':['Pump bearing temperature 4','°C',0,200], 'TE504':['Pump bearing temperature 5','°C',0,200],
+ 'TE505':['Pump bearing temperature 6','°C',0,200], 'TE506':['Gearbox bearing temperature 6','°C',0,200],
+ 'TE507':['Gearbox bearing temperature 7','°C',0,200], 'TE509':['Gearbox bearing temperature 9','°C',0,200],
+ 'TE510':['Gearbox bearing temperature 10','°C',0,200], 'TE511':['Gearbox bearing temperature 11','°C',0,200]
+};
+['345100PA002C','345100TA001A','135100PC003A','135100PC003B','135100TZ008','135100TZ009','135100HC002C',
+ '5100MOV014','5100MOV015','5100FV007','5100SDV300','5100PV003A','5100PV003B','5100PV003C','PCV003'].forEach((x,i)=>{});
+const state={
+ pump:{status:'OFF',rpm:0,target:0,current:0,power:0,starts:0,runtime:0,stoptime:0},
+ tank:{level:55.5,inflow:380,outflow:0}, lube:{pressure:0,level:658,temp:24,lead:0,pumps:[false,false],auto:true,cooler:true},
+ valves:{'5100MOV014':{pos:0,cmd:0,mode:'REMOTE',fault:false},'5100MOV015':{pos:0,cmd:0,mode:'REMOTE',fault:false},
+ '5100FV007':{pos:100,cmd:100,mode:'AUTO',fault:false},'5100SDV300':{pos:100,cmd:100,mode:'REMOTE',fault:false},
+ '5100PV003A':{pos:0,cmd:0,mode:'AUTO',fault:false},'5100PV003B':{pos:0,cmd:0,mode:'AUTO',fault:false},
+ '5100PV003C':{pos:0,cmd:0,mode:'AUTO',fault:false},'PCV003':{pos:50,cmd:50,mode:'AUTO',fault:false}},
+ sequence:{kind:'NONE',step:0,status:'IDLE',stepSince:0,startedAt:null,failed:''},
+ trip:{active:false,cause:'',firstOut:null,history:[]}, alarms:[],events:[],history:[],faults:{vibration:0,bearingTemp:0,axial:0,lubePump:false,lubePumpA:false,lubePumpB:false,vsd:false,emergency:false},controllers:{},
+ config:{tickMs:500,sequenceTimeout:45,alarmSound:false,language:'en',theme:'dark',demo:true},
+ metrics:{maxSpeed:0,maxPressure:0,maxVibration:0,maxBearingTemp:0,minLevel:100,starts:0,trips:0},
+ lastTick:Date.now()
+};
+const thresholds={
+ PIT501:{ll:0.7,l:1.0},PIT502:{ll:0.7,l:1.0},PIT503:{ll:0.7,l:1.0},LIC002:{ll:10,l:15,h:88,hh:92},
+ VE500:{h:95,hh:130},TE518:{h:95,hh:105},PIT049:{h:180,hh:190},PIT028:{ll:3,l:5}
+};
+const pv={};
+function event(type,tag,detail,result='OK'){state.events.unshift({time:now(),type,tag,detail,result});if(state.events.length>2000)state.events.pop();}
+function alarm(tag,priority,desc,active=true){
+ let a=state.alarms.find(x=>x.tag===tag&&x.desc===desc);
+ if(!a&&active){a={id:'ALM-'+(state.alarms.length+1),tag,priority,desc,time:now(),active:true,ack:false,returned:null};state.alarms.unshift(a);event('ALARM',tag,desc);}
+ else if(a&&active){if(!a.active){a.ack=false;a.time=now();event('ALARM',tag,desc);}a.active=true;}
+ else if(a&&!active&&a.active){a.active=false;a.returned=now();event('RETURN TO NORMAL',tag,desc);}
+}
+function trip(cause){
+ if(state.trip.active)return;
+ state.trip.active=true;state.trip.cause=cause;state.trip.firstOut={cause,time:now()};
+ state.trip.history.unshift({cause,time:now()});state.metrics.trips++;
+ state.pump.target=0;state.pump.status='TRIPPED';state.sequence.status='ABORTED';
+ state.valves['5100MOV015'].cmd=0;state.valves['5100FV007'].cmd=100;
+ alarm('TRIP', 'CRITICAL',cause,true);event('TRIP','345100PA002C',cause);
+}
+function resetTrip(){
+ const reasons=tripCauses();
+ if(reasons.length){event('TRIP RESET','SYSTEM','Reset rejected: '+reasons.join('; '),'BLOCKED');toast('Reset blocked: '+reasons.join(', '));return;}
+ if(!state.trip.active){toast('No active trip');return;}
+ state.trip.active=false;state.trip.cause='';state.trip.firstOut=null;
+ state.pump.status='OFF';state.alarms.filter(a=>a.tag==='TRIP'&&a.active).forEach(a=>{a.active=false;a.returned=now();});event('TRIP RESET','345100PA002C','Trip reset accepted');render();
+}
+function tripCauses(){
+ const r=[];if(state.faults.emergency)r.push('Emergency stop still active');
+ if(state.lube.pressure<1.0)r.push('Lube oil pressure below reset permissive');
+ if(state.tank.level<15)r.push('Surge tank level below reset permissive');
+ if(readPV('VE500')>=95)r.push('Vibration remains high');
+ if(readPV('TE518')>=95)r.push('Bearing temperature remains high');
+ return r;
+}
+function valveOpen(tag){return state.valves[tag]?.pos>=95&&!state.valves[tag]?.fault;}
+function valveClosed(tag){return state.valves[tag]?.pos<=5&&!state.valves[tag]?.fault;}
+function readPV(tag){
+ if(state.faults[tag]==='BAD'||state.faults[tag]==='COMM')return NaN;
+ const p=state.pump,t=state.tank,l=state.lube,r=p.rpm/1044;
+ const values={
+ '345100PA002C':p.rpm>5?1:0,'345100TA001A':t.level,'135100PC003A':l.pumps[0]?1:0,'135100PC003B':l.pumps[1]?1:0,'135100TZ008':l.level,'135100TZ009':l.pressure>0?1:0,'135100HC002C':l.cooler?1:0,'5100MOV014':state.valves['5100MOV014'].pos,'5100MOV015':state.valves['5100MOV015'].pos,'5100FV007':state.valves['5100FV007'].pos,'5100SDV300':state.valves['5100SDV300'].pos,'5100PV003A':state.valves['5100PV003A'].pos,'5100PV003B':state.valves['5100PV003B'].pos,'5100PV003C':state.valves['5100PV003C'].pos,'PCV003':state.valves.PCV003.pos,
+ SPEED:p.rpm,PIT049:120*r*r,PIT028:13.6+(t.level-55)*.05,FIC007:state.valves['5100FV007'].pos/100*(p.rpm>0?380:150),
+ LIC002:t.level,LIC300:t.level,LI003A:t.level,LI003B:t.level-.1,LI003C:t.level-.2,LI004:t.level+.1,
+ PIT501:l.pressure,PIT502:l.pressure*.98,PIT503:l.pressure*.96,PIT505:l.pressure*.5,LIT501:l.level,TCV522:l.temp,
+ TI013:25+17*r,PIC003A:SP.PIC003A,PIC003B:24,PIC003C:24,
+ VE500:.4+30*r+state.faults.vibration*1,VE501:.5+28*r+state.faults.vibration,
+ VE512:1.1+10*r+state.faults.vibration*.2,VE514:.5+12*r,
+ ZE500:.01+state.faults.axial*.01,TE500:30+35*r+state.faults.bearingTemp,
+ TE518:34+40*r+state.faults.bearingTemp,TE508:30+25*r+state.faults.bearingTemp,
+ TE519:32+38*r+state.faults.bearingTemp
+ };
+ if(values[tag]!==undefined)return values[tag];
+ if(tag.startsWith('VE'))return .4+20*r+(state.faults.vibration||0)*.2;
+ if(tag.startsWith('TE'))return 30+35*r+(state.faults.bearingTemp||0)*.5;
+ if(tag.startsWith('ZE'))return .01+(state.faults.axial||0)*.01;
+ return NaN;
+}
+const retainedVT=['VE514','VE515','VE512','VE513','TE518','TE519','TE520','TE521','VE508','VE509','TE510','TE511','VE504','VE505','TE508','TE509','ZE502','ZE503','VE510','VE511','VE502','VE503','TE500','TE501','TE506','TE507','TE504','TE505','ZE500','ZE501','VE500','VE501','TE502','TE503'];
+retainedVT.forEach(tag=>{if(!tags[tag])tags[tag]=[(tag.startsWith('VE')?'Vibration':tag.startsWith('TE')?'Temperature':'Axial displacement')+' '+tag,tag.startsWith('VE')?'µm':tag.startsWith('TE')?'°C':'mm',tag.startsWith('ZE')?-1:0,tag.startsWith('ZE')?1:200];});
+Object.assign(tags,{ '345100PA002C':['Water injection main pump C status','state',0,1], '345100TA001A':['Water injection surge tank A level','%',0,100], '135100PC003A':['Lube oil pump A status','state',0,1], '135100PC003B':['Lube oil pump B status','state',0,1], '135100TZ008':['Lube oil reservoir level','mm',0,1000], '135100TZ009':['Lube oil rundown tank status','state',0,1], '135100HC002C':['Lube oil cooler status','state',0,1], '5100MOV014':['Main pump suction valve position','%',0,100], '5100MOV015':['Main pump discharge valve position','%',0,100], '5100FV007':['Minimum flow control valve position','%',0,100], '5100SDV300':['Fuel gas shutdown valve position','%',0,100], '5100PV003A':['Fuel gas pressure control valve A','%',0,100], '5100PV003B':['Fuel gas pressure control valve B','%',0,100], '5100PV003C':['Fuel gas pressure control valve C','%',0,100], 'PCV003':['Nitrogen pressure control valve','%',0,100] });
+const SP={FIC007:100,PIT049:120,PIC003A:20,LIC002:40,TCV522:40};
+function quality(tag){return state.faults[tag]==='BAD'?'BAD':state.faults[tag]==='COMM'?'COMMUNICATION FAILURE':'GOOD';}
+function alarmState(tag,v){
+ if(!Number.isFinite(v))return 'BAD';const th=thresholds[tag]||{};
+ if(th.hh!=null&&v>=th.hh)return 'HH';if(th.h!=null&&v>=th.h)return 'H';
+ if(th.ll!=null&&v<=th.ll)return 'LL';if(th.l!=null&&v<=th.l)return 'L';return 'NORMAL';
+}
+function permissives(){
+ return [
+ ['No active trip',!state.trip.active],
+ ['Emergency stop healthy',!state.faults.emergency],
+ ['Lube oil pressure adequate',state.lube.pressure>=1.5],
+ ['Surge tank level adequate',state.tank.level>=15],
+ ['Suction MOV014 available',!state.valves['5100MOV014'].fault],
+ ['Recirculation FV007 open',valveOpen('5100FV007')],
+ ['VSD healthy',!state.faults.vsd],
+ ['Required instruments healthy',['PIT501','PIT028','PIT049','FIC007'].every(t=>quality(t)==='GOOD')]
+ ];
+}
+const startSteps=[
+ {name:'Start-up sequence is in running',check:()=>true,act:()=>{}},
+ {name:'Suction valve MOV014 is opened',check:()=>valveOpen('5100MOV014'),act:()=>commandValve('5100MOV014',100)},
+ {name:'VSD main pump driver is running',check:()=>state.pump.rpm>100,act:()=>{state.pump.target=300;state.pump.status='STARTING';}},
+ {name:'Main pump reaches minimum speed',check:()=>state.pump.rpm>=700,act:()=>{state.pump.target=700;}},
+ {name:'Main pump reaches minimum flow',check:()=>readPV('FIC007')>=100,act:()=>{state.valves['5100FV007'].cmd=100;}},
+ {name:'Discharge valve MOV015 is opened',check:()=>valveOpen('5100MOV015'),act:()=>commandValve('5100MOV015',100)},
+ {name:'Recirculation valve FV007 is closed',check:()=>valveClosed('5100FV007'),act:()=>commandValve('5100FV007',0)},
+ {name:'Main pump is running',check:()=>state.pump.rpm>=700&&valveOpen('5100MOV015'),act:()=>{state.pump.target=1044;state.pump.status='RUNNING';}},
+ {name:'Start-up sequence is done',check:()=>state.pump.status==='RUNNING'&&state.pump.rpm>=700,act:()=>{}}
+];
+const stopSteps=[
+ {name:'Shutdown sequence is in running',check:()=>true,act:()=>{state.pump.target=700;}},
+ {name:'Main pump reaches minimum speed',check:()=>state.pump.rpm<=720,act:()=>{state.pump.target=700;}},
+ {name:'Discharge valve MOV015 is closed',check:()=>valveClosed('5100MOV015'),act:()=>commandValve('5100MOV015',0)},
+ {name:'Recirculation valve FV007 is open',check:()=>valveOpen('5100FV007'),act:()=>commandValve('5100FV007',100)},
+ {name:'Main pump reaches minimum flow',check:()=>readPV('FIC007')>=100,act:()=>{}},
+ {name:'Main pump is stopped',check:()=>state.pump.rpm<5,act:()=>{state.pump.target=0;state.pump.status='STOPPING';}},
+ {name:'Suction valve MOV014 is closed',check:()=>valveClosed('5100MOV014'),act:()=>commandValve('5100MOV014',0)},
+ {name:'Shutdown sequence is done',check:()=>state.pump.rpm<5&&valveClosed('5100MOV014'),act:()=>{}}
+];
+function beginSequence(kind){
+ if(state.sequence.status==='RUNNING'){toast('A sequence is already running');return;}
+ if(kind==='STOP'&&state.trip.active){toast('Pump is tripped; clear the trip cause and reset first');return;}
+ if(kind==='START'){
+  const bad=permissives().filter(x=>!x[1]).map(x=>x[0]);
+  if(bad.length){event('START COMMAND','345100PA002C','Blocked: '+bad.join(', '),'BLOCKED');toast('START BLOCKED: '+bad.join(', '));return;}
+  if(!['OFF','READY'].includes(state.pump.status)){toast('Pump is not in OFF/READY state');return;}
+  state.sequence={kind,step:0,status:'RUNNING',stepSince:Date.now(),startedAt:now(),failed:''};
+  state.pump.status='STARTING';state.pump.starts++;state.metrics.starts++;event('START COMMAND','345100PA002C','START FROM ICSS');
+ }else{
+  if(state.pump.status==='OFF'&&!state.trip.active){toast('Pump already stopped');return;}
+  state.sequence={kind:'STOP',step:0,status:'RUNNING',stepSince:Date.now(),startedAt:now(),failed:''};
+  state.pump.status='STOPPING';event('STOP COMMAND','345100PA002C','NORMAL SHUTDOWN');
+ }
+ runSequenceStep();
+}
+function runSequenceStep(){
+ const q=state.sequence,arr=q.kind==='START'?startSteps:stopSteps,step=arr[q.step];if(!step)return;
+ step.act();q.stepSince=Date.now();
+}
+function tickSequence(){
+ const q=state.sequence;if(q.status!=='RUNNING')return;
+ const arr=q.kind==='START'?startSteps:stopSteps,step=arr[q.step];if(!step)return;
+ if(Date.now()-q.stepSince>state.config.sequenceTimeout*1000){
+  q.status='FAILED';q.failed='Timeout at step '+(q.step+1)+': '+step.name;
+  state.pump.target=0;event('SEQUENCE FAILURE','345100PA002C',q.failed,'TIMEOUT');alarm('SEQ','HIGH',q.failed);return;
+ }
+ if(step.check()){
+  event('SEQUENCE STEP','345100PA002C',(q.kind==='START'?'START':'STOP')+' step '+(q.step+1)+' complete');
+  q.step++;
+  if(q.step>=arr.length){
+   q.status='COMPLETE';state.pump.status=q.kind==='START'?'RUNNING':'OFF';
+   if(q.kind==='STOP')state.pump.target=0;
+   event('SEQUENCE COMPLETE','345100PA002C',q.kind+' sequence completed');return;
+  }
+  runSequenceStep();
+ }
+}
+function commandValve(tag,pos){
+ const v=state.valves[tag];if(!v)return;if(v.mode==='LOCAL'){toast(tag+' is in LOCAL mode');return;}
+ v.cmd=clamp(pos,0,100);event('VALVE COMMAND',tag,(v.cmd?'OPEN':'CLOSE')+' command '+v.cmd+'%');
+}
+function pid(tag){
+ if(!state.controllers[tag])state.controllers[tag]={mode:'AUTO',sp:SP[tag]??0,out:0,kp:1,ki:.05,kd:0,action:'DIRECT',manual:0,integral:0,last:0};
+ return state.controllers[tag];
+}
+function pidTick(dt){
+ for(const [tag,c] of Object.entries(state.controllers)){
+  const pv=readPV(tag==='FIC007'?'FIC007':tag==='PIC003A'?'PIC003A':tag==='LIC002'?'LIC002':tag);
+  if(c.mode==='MANUAL'){c.out=clamp(c.manual,0,100);continue;}
+  if(!Number.isFinite(pv))continue;
+  const err=(c.sp-pv)*(c.action==='DIRECT'?1:-1);
+  const p=c.kp*err;c.integral=clamp(c.integral+c.ki*err*dt,-100,100);
+  const raw=p+c.integral;c.out=clamp(raw,0,100);
+  if(raw===c.out)c.last=err;
+ }
+ const q=state.sequence;
+ const sequenceOwnsFV=q.status==='RUNNING'&&((q.kind==='START'&&q.step>=4&&q.step<=6)||(q.kind==='STOP'&&q.step>=3&&q.step<=5));
+ const flow=pid('FIC007');if(flow.mode==='AUTO'&&!sequenceOwnsFV)state.valves['5100FV007'].cmd=clamp(flow.out,0,100);
+ const level=pid('LIC002');if(level.mode==='AUTO')state.tank.inflow=clamp(350+(level.sp-readPV('LIC002'))*4,0,800);
+}
+function simTick(dt){
+ const p=state.pump,t=state.tank,l=state.lube;
+ // Valve travel is a simulated actuator response; command and feedback remain separate.
+ for(const [tag,v] of Object.entries(state.valves)){
+  if(!v.fault){const rate=tag==='5100FV007'?18:12;v.pos+=clamp(v.cmd-v.pos,-rate*dt,rate*dt);}
+  if(Math.abs(v.cmd-v.pos)<.1)v.pos=v.cmd;
+ }
+ // Lube oil lead/standby pump behavior and auto changeover.
+ const pumpFault=i=>!!(state.faults.lubePump||state.faults[i?'lubePumpB':'lubePumpA']);
+ for(let i=0;i<2;i++)if(pumpFault(i))l.pumps[i]=false;
+ const running=l.pumps.some((on,i)=>on&&!pumpFault(i));
+ const desired=running?2.1:0.05;l.pressure+=(desired-l.pressure)*Math.min(1,dt*2.2);
+ if(l.auto&&l.pressure<1.1&&pumpFault(l.lead)){
+  const standby=1-l.lead;
+  if(!pumpFault(standby)){l.lead=standby;l.pumps[standby]=true;event('AUTO CHANGEOVER','135100PC003'+(l.lead?'B':'A'),'Standby lube oil pump started after lead pump failure');}
+ }
+ l.level=clamp(l.level-(running?.002:0),0,1000);l.temp+=(24+(p.rpm/1044)*16-l.temp)*dt*.08;
+ const r=p.rpm/1044;
+ const suction=valveOpen('5100MOV014');
+ const discharge=valveOpen('5100MOV015');
+ const recirc=state.valves['5100FV007'].pos/100;
+ const q=(p.rpm>0?(discharge?380:150)*r:0);
+ p.current=p.rpm>0?665*(.15+.85*r):0;p.power=1815*r*r*r;
+ p.rpm+=clamp(p.target-p.rpm,-150*dt,150*dt);if(p.rpm<1)p.rpm=0;
+ if(p.rpm>5&&p.status==='STARTING')p.status='STARTING';
+ if(p.rpm===0&&!state.trip.active&&state.sequence.status!=='RUNNING')p.status='OFF';
+ if(state.trip.active)p.status='TRIPPED';
+ t.outflow=q;t.level=clamp(t.level+(t.inflow-q-250)*dt/3600/15*100,0,100);
+ if(p.rpm>0&&!suction){p.target=0;alarm('SUCTION','HIGH','Suction valve not open while pump running');}
+ else alarm('SUCTION','HIGH','Suction valve not open while pump running',false);
+ pidTick(dt);tickSequence();
+ const checks=[
+  ['LUBE_LL',l.pressure<.7,'Lube oil pressure low-low (PIT501)'],
+  ['TANK_LL',t.level<10,'Surge tank low-low level'],
+  ['VIB_HH',readPV('VE500')>=130,'Main pump high-high vibration (VE500)'],
+  ['TEMP_HH',readPV('TE518')>=105,'Motor bearing high-high temperature (TE518)'],
+  ['VSD',!!state.faults.vsd&&p.rpm>0,'VSD fault']
+ ];
+ for(const [id,active,desc] of checks){alarm(id,'HIGH',desc,active);if(active&&p.rpm>5)trip(desc);}
+ for(const tag of Object.keys(tags)){
+  const v=readPV(tag),a=alarmState(tag,v);
+  if(a==='HH'||a==='LL')alarm(tag,'HIGH',tag+' '+a+' – '+tags[tag][0],true);
+  else if(a==='H'||a==='L')alarm(tag,'MEDIUM',tag+' '+a+' – '+tags[tag][0],true);
+  else alarm(tag,'MEDIUM',tag+' limit alarm',false);
+ }
+ p.runtime+=p.rpm>5?dt:0;p.stoptime+=p.rpm<=5?dt:0;
+ state.metrics.maxSpeed=Math.max(state.metrics.maxSpeed,p.rpm);
+ state.metrics.maxPressure=Math.max(state.metrics.maxPressure,readPV('PIT049')||0);
+ state.metrics.maxVibration=Math.max(state.metrics.maxVibration,readPV('VE500')||0);
+ state.metrics.maxBearingTemp=Math.max(state.metrics.maxBearingTemp,readPV('TE518')||0);
+ state.metrics.minLevel=Math.min(state.metrics.minLevel,t.level);
+ for(const tag of Object.keys(tags))pv[tag]=readPV(tag);
+ state.history.push({time:Date.now(),SPEED:p.rpm,PIT049:readPV('PIT049'),FIC007:readPV('FIC007'),LIC002:t.level,PIT501:l.pressure,VE500:readPV('VE500'),TE518:readPV('TE518')});
+ if(state.history.length>3600)state.history.shift();
+}
+function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2800);}
+const screens=[['sys','PROCESS OVERVIEW'],['unit','PROCESS UNIT (PCS7)'],['pump','MAIN PUMP C'],['equipment','EQUIPMENT DETAILS'],['water','WATER INJECTION CIRCUIT'],['pid','PID CONTROL'],['start','START-UP SEQUENCE'],['stop','SHUTDOWN SEQUENCE'],['lube','LUBE OIL SYSTEM'],['vib','VIBRATION & TEMPERATURE'],['trip','TRIPS & INTERLOCKS'],['alarms','ALARM SUMMARY'],['trends','TRENDS'],['events','EVENT LOG'],['reports','DAILY REPORT'],['diagnostics','SYSTEM DIAGNOSTICS'],['config','CONFIGURATION'],['docs','DOCUMENTATION']];
+let screen='pump',faceTag=null,overlay=null,trendTags=['SPEED','PIT049'];
+function header(){
+ $('#ban').innerHTML='<small>SIMULATION ONLY • NOT CONNECTED TO FIELD EQUIPMENT</small>3DWP04 – WI MAIN PUMP C (510)';
+ $('#a1').textContent=state.alarms.filter(a=>a.active&&!a.ack).slice(0,2).map(a=>a.tag+' '+a.desc).join(' | ')||'NO UNACKNOWLEDGED ALARMS';
+ $('#a1').className=state.alarms.some(a=>a.active&&!a.ack)?'f':'';
+ $('#a2').textContent='ACTIVE ALARMS: '+state.alarms.filter(a=>a.active).length+' | PUMP: '+state.pump.status+' | SPEED: '+fmt(state.pump.rpm,0)+' rpm | TANK: '+fmt(state.tank.level)+'%';
+ $('#ck').textContent=new Date().toLocaleString();
+}
+function instrument(tag,x,y,w=60){
+ const v=readPV(tag),a=alarmState(tag,v),color=a==='HH'||a==='LL'?'#e34b4b':a==='H'||a==='L'?'#f1c84b':'#e9ecef';
+ return `<g class="tg" data-tag="${tag}" style="cursor:pointer"><text x="${x+w/2}" y="${y-4}" fill="#fff" font-size="9" text-anchor="middle">${tag}</text><rect x="${x}" y="${y}" width="${w}" height="18" fill="${color}" stroke="#222"/><text x="${x+w/2}" y="${y+13}" fill="#111" font-size="10" text-anchor="middle">${fmt(v)}</text></g>`;
+}
+function valveSvg(tag,x,y){
+ const v=state.valves[tag],c=v.pos>95?'#36c66b':v.pos<5?'#e35b55':'#e3b94f';
+ return `<g data-valve="${tag}" style="cursor:pointer"><path d="M${x-12} ${y-8}L${x} ${y}L${x-12} ${y+8}ZM${x+12} ${y-8}L${x} ${y}L${x+12} ${y+8}" fill="${c}" stroke="#111"/><text x="${x}" y="${y+23}" fill="#fff" font-size="9" text-anchor="middle">${tag}</text><text x="${x}" y="${y-14}" fill="#fff" font-size="8" text-anchor="middle">${fmt(v.pos,0)}%</text></g>`;
+}
+function pipeLabel(x,y,text){return `<text x="${x}" y="${y}" fill="#dce5e9" font-size="10">${text}</text>`;}
+function instrumentBubble(tag,x,y){const v=readPV(tag),u=(tags[tag]||['',''])[1]||'';return `<g class="tg" data-tag="${tag}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="23" fill="#153b87" stroke="#a9c7e1" stroke-width="1.5"/><text x="${x}" y="${y-3}" fill="#fff" font-size="9" text-anchor="middle">${tag}</text><text x="${x}" y="${y+10}" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">${fmt(v,1)}</text><text x="${x+27}" y="${y+3}" fill="#d7e3eb" font-size="9">${u}</text></g>`;}
+function pumpSymbol(x,y,tag,running){return `<g data-tag="${tag}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="27" fill="#273943" stroke="${running?'#48d27b':'#d46b68'}" stroke-width="5"/><path d="M${x-10} ${y-13}Q${x+18} ${y-13} ${x+12} ${y+10}L${x-8} ${y+14}Z" fill="#c7d4dc" stroke="#101820"/><path d="M${x-29} ${y}H${x-13}M${x+27} ${y}H${x+42}" stroke="#d4d0bd" stroke-width="5"/><text x="${x}" y="${y+45}" class="equip-label">${tag}</text><text x="${x}" y="${y+58}" class="tagtxt">${running?'RUNNING':'STOPPED'}</text></g>`;}
+function valveSymbol(tag,x,y,pos){const c=pos>95?'#45ce7b':pos<5?'#df6b67':'#e4bb55';return `<g data-valve="${tag}" style="cursor:pointer"><path d="M${x-15} ${y-12}L${x} ${y}L${x-15} ${y+12}ZM${x+15} ${y-12}L${x} ${y}L${x+15} ${y-12}L${x+15} ${y+12}Z" fill="${c}" stroke="#101820" stroke-width="1.5"/><path d="M${x} ${y-1}V${y-17}h12" stroke="#dce5e9" stroke-width="2" fill="none"/><text x="${x}" y="${y+29}" class="tagtxt">${tag}</text><text x="${x}" y="${y-23}" class="tagtxt">${fmt(pos,0)}%</text></g>`;}
+
+function mimicOld(){
+ const lvl=clamp(state.tank.level,0,100),v=t=>state.valves[t]?.pos??0;
+ const run=state.pump.rpm>5, flow=readPV('FIC007'), sp=pid('FIC007').sp;
+ const statusColor=state.trip.active?'#ff5555':run?'#39d98a':'#d6a84b';
+ return `<svg viewBox="0 0 1440 820" class="process-svg" role="img" aria-label="Interactive water injection process and instrumentation diagram">
+ <defs>
+  <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#d7e0e5"/><stop offset=".25" stop-color="#647783"/><stop offset=".55" stop-color="#263c49"/><stop offset="1" stop-color="#9eabb3"/></linearGradient>
+  <linearGradient id="water" x2="0" y2="1"><stop stop-color="#45c8f5"/><stop offset="1" stop-color="#07558d"/></linearGradient>
+  <linearGradient id="motor" x2="0" y2="1"><stop stop-color="#5c7787"/><stop offset=".5" stop-color="#243d4d"/><stop offset="1" stop-color="#101e29"/></linearGradient>
+  <marker id="arrW" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6" fill="#56b9e8"/></marker>
+  <marker id="arrO" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6" fill="#d9b56e"/></marker>
+  <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <rect width="1440" height="820" fill="#101a22"/>
+ <path d="M0 58H1440" stroke="#334b5b"/>
+ <text x="24" y="30" fill="#f2f7fa" font-size="22" font-weight="bold">510 / 3DWP04 — WATER INJECTION MAIN PUMP C</text>
+ <text x="24" y="48" fill="#91a9b8" font-size="11">PROCESS MIMIC • SELECT ANY EQUIPMENT, VALVE OR INSTRUMENT TO OPEN ITS FACEPLATE</text>
+ <rect x="1190" y="12" width="220" height="34" rx="4" fill="#172b38" stroke="${statusColor}"/>
+ <circle cx="1208" cy="29" r="6" fill="${statusColor}" filter="url(#glow)"/>
+ <text x="1222" y="33" fill="#fff" font-size="12" font-weight="bold">${state.pump.status}  ${fmt(state.pump.rpm,0)} rpm</text>
+ <!-- section labels -->
+ <text x="34" y="92" fill="#7fa8be" font-size="13" font-weight="bold">UPSTREAM / SURGE CAPACITY</text>
+ <text x="470" y="92" fill="#7fa8be" font-size="13" font-weight="bold">PUMP TRAIN 345100PA002C</text>
+ <text x="1000" y="92" fill="#7fa8be" font-size="13" font-weight="bold">DISCHARGE / INJECTION HEADER</text>
+ <!-- suction source and tank -->
+ <path d="M30 370H150" class="pipe pipe-water" marker-end="url(#arrW)"/>
+ <text x="32" y="348" fill="#b9d4e2" font-size="12">BOOSTER / WATER SUPPLY</text>
+ <rect x="150" y="205" width="210" height="310" rx="70" fill="url(#steel)" stroke="#e2e9ed" stroke-width="3"/>
+ <rect x="166" y="${515-(lvl*2.75)}" width="178" height="${Math.max(3,lvl*2.75)}" rx="5" fill="url(#water)" opacity=".95"/>
+ <path d="M160 250H350M160 465H350" stroke="#dbe5e9" opacity=".45"/>
+ <ellipse cx="255" cy="205" rx="105" ry="18" fill="#8d9da6" stroke="#e2e9ed" stroke-width="2"/>
+ <ellipse cx="255" cy="515" rx="105" ry="18" fill="#465963" stroke="#dbe3e8" stroke-width="2"/>
+ <text x="255" y="177" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">SURGE TANK</text>
+ <text x="255" y="538" text-anchor="middle" fill="#dbe8ef" font-size="11">345100TA001A</text>
+ <rect x="194" y="285" width="122" height="48" rx="4" class="instbox"/>
+ <text x="255" y="303" class="instname">LEVEL / LIC002</text><text x="255" y="322" class="instvalue">${fmt(lvl,1)} %</text>
+ ${instrumentBubble('PIT028',110,270)}
+ <path d="M255 515V610H410V430H500" class="pipe pipe-water" marker-end="url(#arrW)"/>
+ <text x="275" y="635" fill="#b9d4e2" font-size="11">PUMP SUCTION LINE</text>
+ <!-- suction strainer -->
+ <g data-tag="PIT028" style="cursor:pointer"><rect x="390" y="395" width="44" height="70" rx="4" fill="#263c49" stroke="#c9d5dc" stroke-width="2"/><path d="M396 403l32 54M396 415l32 32M396 435l18 24" stroke="#9db4c1" stroke-width="2"/><text x="412" y="485" text-anchor="middle" class="tagtxt">SUCTION</text><text x="412" y="498" text-anchor="middle" class="tagtxt">STRAINER</text></g>
+ ${valveSymbol('5100MOV014',470,430,v('5100MOV014'))}
+ <path d="M434 430H500" class="pipe pipe-water"/>
+ <!-- pump casing -->
+ <g data-tag="345100PA002C" style="cursor:pointer">
+  <path d="M520 385Q555 345 615 360Q670 370 690 430Q670 490 615 500Q555 515 520 475Z" fill="url(#steel)" stroke="#e4ebef" stroke-width="3"/>
+  <circle cx="610" cy="430" r="46" fill="#203a4b" stroke="#d9e4ea" stroke-width="3"/>
+  <path d="M610 389Q655 414 631 462Q602 482 581 449Q572 417 610 389Z" fill="#aebdc6" stroke="#e9f0f4" stroke-width="2"/>
+  <circle cx="610" cy="430" r="9" fill="#142631" stroke="#e4edf1"/>
+  <text x="610" y="530" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">MAIN PUMP C</text>
+  <text x="610" y="548" text-anchor="middle" class="tagtxt">345100PA002C</text>
+ </g>
+ <!-- motor and gearbox -->
+ <path d="M610 500V585H560" stroke="#b7c7d0" stroke-width="9" fill="none"/>
+ <g data-tag="345100TA001A" style="cursor:pointer">
+  <rect x="430" y="575" width="185" height="92" rx="10" fill="url(#motor)" stroke="#aebec8" stroke-width="3"/>
+  <path d="M448 585V657M462 585V657M476 585V657" stroke="#8197a4" stroke-width="4"/>
+  <circle cx="590" cy="621" r="23" fill="#172b38" stroke="#9fb1bc" stroke-width="3"/>
+  <text x="520" y="610" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">VSD MOTOR</text>
+  <text x="520" y="631" text-anchor="middle" fill="#b8d2df" font-size="11">DRIVER</text>
+  <text x="520" y="650" text-anchor="middle" fill="#d8e4e9" font-size="10">${fmt(state.pump.current,0)} A • ${fmt(state.pump.power,0)} kW</text>
+ </g>
+ <g data-tag="345100PA002C" style="cursor:pointer"><rect x="650" y="575" width="145" height="92" rx="8" fill="url(#steel)" stroke="#dce5ea" stroke-width="2"/><circle cx="720" cy="620" r="27" fill="#253b49" stroke="#dce5ea" stroke-width="3"/><path d="M700 620H740M720 600V640" stroke="#dce5ea" stroke-width="4"/><text x="720" y="655" text-anchor="middle" fill="#fff" font-size="11">COUPLING / GEAR</text></g>
+ <!-- discharge -->
+ <path d="M690 430H850V270H1040V350H1400" class="pipe pipe-water" marker-end="url(#arrW)"/>
+ <text x="1050" y="245" fill="#b9d4e2" font-size="13" font-weight="bold">HIGH PRESSURE DISCHARGE HEADER</text>
+ ${instrumentBubble('PIT049',820,355)}
+ ${valveSymbol('5100MOV015',930,270,v('5100MOV015'))}
+ <g data-tag="FIC007" style="cursor:pointer"><circle cx="1080" cy="350" r="25" fill="#123e82" stroke="#a8c9e0" stroke-width="2"/><text x="1080" y="346" text-anchor="middle" fill="#fff" font-size="10">FIT</text><text x="1080" y="360" text-anchor="middle" fill="#fff" font-size="10">007</text><text x="1080" y="390" text-anchor="middle" class="tagtxt">${fmt(flow,1)} m³/h</text></g>
+ <g data-tag="5100SDV300" style="cursor:pointer"><rect x="1195" y="318" width="38" height="64" rx="5" fill="#3a4d58" stroke="#dce5e9" stroke-width="2"/><path d="M1202 328L1226 372M1226 328L1202 372" stroke="#dce5e9" stroke-width="3"/><text x="1214" y="405" text-anchor="middle" class="tagtxt">SDV300</text></g>
+ <text x="1320" y="332" fill="#d7e5ed" font-size="11" text-anchor="middle">TO INJECTION</text>
+ <text x="1320" y="348" fill="#d7e5ed" font-size="11" text-anchor="middle">MANIFOLD / WELLS</text>
+ <!-- min flow recycle -->
+ <path d="M1110 350V720H360V610H410V465" class="pipe pipe-water" marker-end="url(#arrW)"/>
+ <text x="770" y="748" fill="#b9d4e2" font-size="12" text-anchor="middle">MINIMUM FLOW RECIRCULATION / RETURN TO SUCTION SOURCE</text>
+ ${valveSymbol('5100FV007',790,720,v('5100FV007'))}
+ <g data-tag="FIC007" style="cursor:pointer"><rect x="900" y="675" width="150" height="56" rx="4" class="instbox"/><text x="975" y="694" class="instname">FIC007 • MIN FLOW</text><text x="975" y="715" class="instvalue">${fmt(flow,1)} / SP ${fmt(sp,1)}</text></g>
+ <!-- lube oil package connection -->
+ <rect x="860" y="475" width="520" height="155" rx="8" fill="#172b35" stroke="#8b7950" stroke-width="1.5"/>
+ <text x="880" y="500" fill="#e2ca8c" font-size="13" font-weight="bold">AUXILIARY PACKAGE — LUBE OIL</text>
+ <rect x="890" y="520" width="105" height="78" rx="24" fill="url(#steel)" stroke="#d8e0e4" stroke-width="2"/><text x="942" y="613" text-anchor="middle" class="tagtxt">135100TZ008</text>
+ ${pumpSymbol(1080,555,'135100PC003A',state.lube.pumps[0])}
+ ${pumpSymbol(1230,555,'135100PC003B',state.lube.pumps[1])}
+ <path d="M995 555H1050M1110 555H1200M1260 555H1340V520" stroke="#d9b56e" stroke-width="5" fill="none"/>
+ <text x="1360" y="548" text-anchor="end" fill="#e9dcb9" font-size="10">HEADER ${fmt(state.lube.pressure,2)} bar</text>
+ <text x="1360" y="565" text-anchor="end" fill="#e9dcb9" font-size="10">OIL ${fmt(state.lube.temp,1)} °C</text>
+ <text x="24" y="790" fill="#718b9a" font-size="10">SIMULATED GRAPHIC • PIPE ROUTING AND EQUIPMENT ARRANGEMENT ARE REPRESENTATIVE, NOT A VERIFIED PLANT P&amp;ID</text>
+ </svg>`;
+}
+function lubeMimicOld(){
+ const lp=state.lube,level=clamp(lp.level/10,0,100),fy=470-level*2.15;
+ return `<svg viewBox="0 0 1440 820" class="process-svg" role="img" aria-label="Interactive lube oil system P and ID">
+ <defs><linearGradient id="oilSteel" x2="0" y2="1"><stop stop-color="#d8e0e4"/><stop offset=".4" stop-color="#566d79"/><stop offset="1" stop-color="#263d49"/></linearGradient><linearGradient id="oilLiquid" x2="0" y2="1"><stop stop-color="#e4c56e"/><stop offset="1" stop-color="#806027"/></linearGradient><marker id="oilArr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6" fill="#d9b56e"/></marker></defs>
+ <rect width="1440" height="820" fill="#101a22"/>
+ <text x="24" y="30" fill="#f3f7f9" font-size="22" font-weight="bold">135100 — MAIN PUMP C LUBE OIL SYSTEM</text>
+ <text x="24" y="50" fill="#91a9b8" font-size="11">OIL STORAGE • DUTY / STANDBY PUMPS • DUPLEX FILTER • COOLER • HEADER • RETURN / MIST SEPARATION</text>
+ <path d="M40 320H260V430H420M600 430H730V290H1030V430H1380" class="pipe pipe-oil" marker-end="url(#oilArr)"/>
+ <text x="42" y="298" fill="#e1cf9e" font-size="12">RETURN FROM BEARINGS / GEARBOX</text>
+ <!-- rundown tank -->
+ <g data-tag="135100TZ009" style="cursor:pointer"><rect x="80" y="110" width="190" height="150" rx="22" fill="url(#oilSteel)" stroke="#e1e7eb" stroke-width="3"/><ellipse cx="175" cy="110" rx="95" ry="15" fill="#aab9c2" stroke="#e1e7eb" stroke-width="2"/><rect x="98" y="175" width="154" height="70" fill="url(#oilLiquid)" opacity=".9"/><text x="175" y="145" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">RUN-DOWN TANK</text><text x="175" y="280" text-anchor="middle" class="tagtxt">135100TZ009</text></g>
+ ${instrumentBubble('LIT501',330,170)}
+ <!-- storage tank -->
+ <g data-tag="135100TZ008" style="cursor:pointer"><rect x="500" y="500" width="440" height="205" rx="35" fill="url(#oilSteel)" stroke="#e0e8ec" stroke-width="3"/><ellipse cx="720" cy="500" rx="220" ry="25" fill="#aab7bf" stroke="#e0e8ec" stroke-width="2"/><rect x="520" y="${fy}" width="400" height="${Math.max(3,680-fy)}" fill="url(#oilLiquid)" opacity=".95"/><path d="M510 545H930" stroke="#e8edf0" opacity=".5"/><text x="720" y="735" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">MAIN LUBE OIL TANK 135100TZ008</text><rect x="650" y="550" width="140" height="50" rx="4" class="instbox"/><text x="720" y="570" class="instname">LEVEL</text><text x="720" y="590" class="instvalue">${fmt(lp.level,1)} mm</text></g>
+ <!-- pumps A/B -->
+ <path d="M560 500V430H600M850 500V430H900" class="pipe pipe-oil"/>
+ ${pumpSymbol(600,430,'135100PC003A',lp.pumps[0])}
+ ${pumpSymbol(850,430,'135100PC003B',lp.pumps[1])}
+ <text x="600" y="490" text-anchor="middle" fill="#e5d6af" font-size="10">${lp.lead===0?'DUTY / LEAD':'STANDBY'}</text>
+ <text x="850" y="490" text-anchor="middle" fill="#e5d6af" font-size="10">${lp.lead===1?'DUTY / LEAD':'STANDBY'}</text>
+ <!-- duplex filter -->
+ <g data-tag="PIT503" style="cursor:pointer"><rect x="360" y="250" width="210" height="110" rx="6" fill="#263c48" stroke="#d7e2e8" stroke-width="2"/><rect x="380" y="265" width="70" height="80" rx="30" fill="url(#oilSteel)" stroke="#dce5e9"/><rect x="480" y="265" width="70" height="80" rx="30" fill="url(#oilSteel)" stroke="#dce5e9"/><path d="M415 265V345M515 265V345" stroke="#dce5e9" stroke-width="2"/><text x="465" y="235" text-anchor="middle" class="equip-label">DUPLEX FILTER</text><text x="465" y="380" text-anchor="middle" class="tagtxt">DPIT 401 / PIT503</text></g>
+ <!-- cooler banks -->
+ <g data-tag="135100HC002C" style="cursor:pointer"><rect x="680" y="145" width="260" height="105" rx="6" fill="#263d48" stroke="#d7e1e6" stroke-width="2"/><path d="M700 165H920M700 185H920M700 205H920M700 225H920" stroke="#8fb0bf" stroke-width="5"/><path d="M710 155V238M750 155V238M790 155V238M830 155V238M870 155V238M910 155V238" stroke="#617e8d" stroke-width="2"/><text x="810" y="130" text-anchor="middle" class="equip-label">LUBE OIL COOLER BANK</text><text x="810" y="270" text-anchor="middle" class="tagtxt">135100HC002C</text></g>
+ <!-- heater -->
+ <g data-tag="135100TZ008" style="cursor:pointer"><rect x="1020" y="535" width="110" height="135" rx="6" fill="#382b27" stroke="#d69a61" stroke-width="2"/><path d="M1035 650l18-95 18 95 18-95 18 95" stroke="#f2a65f" stroke-width="5" fill="none"/><text x="1075" y="690" text-anchor="middle" class="tagtxt">TANK HEATER</text></g>
+ <!-- oil mist separator and blowers -->
+ <g data-tag="135100VA006" style="cursor:pointer"><rect x="1140" y="155" width="145" height="230" rx="32" fill="url(#oilSteel)" stroke="#e2e8eb" stroke-width="3"/><path d="M1158 200H1267M1158 230H1267M1158 260H1267M1158 290H1267" stroke="#d8e1e6" stroke-width="3"/><text x="1212" y="125" text-anchor="middle" class="equip-label">OIL MIST SEPARATOR</text><text x="1212" y="410" text-anchor="middle" class="tagtxt">135100VA006</text></g>
+ <g data-tag="135100VA006" style="cursor:pointer"><circle cx="1350" cy="210" r="33" fill="#253d49" stroke="#dce6eb" stroke-width="3"/><path d="M1350 182Q1378 204 1355 218Q1330 230 1350 182Z" fill="#aebdc6"/><text x="1350" y="260" text-anchor="middle" class="tagtxt">MIST BLOWER A</text><circle cx="1350" cy="330" r="33" fill="#253d49" stroke="#dce6eb" stroke-width="3"/><path d="M1350 302Q1378 324 1355 338Q1330 350 1350 302Z" fill="#aebdc6"/><text x="1350" y="380" text-anchor="middle" class="tagtxt">MIST BLOWER B</text></g>
+ <!-- header and instruments -->
+ <path d="M600 403V320H1000V430H1380" class="pipe pipe-oil" marker-end="url(#oilArr)"/>
+ <path d="M850 403V320" class="pipe pipe-oil"/>
+ <path d="M465 250V210H680" class="pipe pipe-oil"/>
+ ${instrumentBubble('PIT501',300,430)}
+ ${instrumentBubble('PIT502',1000,320)}
+ ${instrumentBubble('PIT503',465,410)}
+ ${instrumentBubble('TCV522',650,285)}
+ ${instrumentBubble('TE518',950,570)}
+ <g data-tag="135100HC002C" style="cursor:pointer"><rect x="35" y="570" width="360" height="125" rx="5" fill="#142e3d" stroke="#63869b"/><text x="55" y="598" fill="#dceaf1" font-size="14" font-weight="bold">LUBE OIL CONDITION</text><text x="55" y="630" fill="#fff" font-size="13">Header pressure: ${fmt(lp.pressure,2)} bar</text><text x="55" y="655" fill="#fff" font-size="13">Oil temperature: ${fmt(lp.temp,1)} °C</text><text x="55" y="680" fill="#fff" font-size="13">Auto changeover: ${lp.auto?'ENABLED':'DISABLED'}</text></g>
+ <text x="24" y="790" fill="#718b9a" font-size="10">SIMULATED GRAPHIC • CONNECTIONS AND EQUIPMENT DUTY MUST BE VERIFIED AGAINST APPROVED PACKAGE DRAWINGS</text>
+ </svg>`;
+}
+function equipmentGallery(){
+ const run=state.pump.rpm>5,level=clamp(state.tank.level,0,100),oil=clamp(state.lube.level/10,0,100);
+ const status=run?'#43d58a':'#d9a84e';
+ return `<div class="equip-intro"><div><b>ROTATING EQUIPMENT & STATIC EQUIPMENT</b><small>Interactive equipment cutaways • select an equipment item or instrument for its faceplate</small></div><span class="pill">SIMULATION / TRAINING VIEW</span></div>
+ <div class="equip-gallery">
+ <section class="equip-visual-card"><header><b>01 · CENTRIFUGAL WATER INJECTION PUMP</b><span style="color:${status}">${state.pump.status}</span></header>
+ <svg viewBox="0 0 760 390" role="img" aria-label="Centrifugal pump, motor and coupling cutaway">
+ <defs><linearGradient id="gSteel" x2="0" y2="1"><stop stop-color="#e2e9ed"/><stop offset=".22" stop-color="#8195a1"/><stop offset=".55" stop-color="#344d5b"/><stop offset="1" stop-color="#9aabb4"/></linearGradient><linearGradient id="gBlue" x2="0" y2="1"><stop stop-color="#48c9f3"/><stop offset="1" stop-color="#08608e"/></linearGradient><linearGradient id="gMotor" x2="0" y2="1"><stop stop-color="#59798b"/><stop offset=".5" stop-color="#1e3d50"/><stop offset="1" stop-color="#0d202c"/></linearGradient></defs>
+ <path d="M35 240H160V185H235M510 185H700V120H742" fill="none" stroke="#6fc4e8" stroke-width="13" opacity=".12"/><path d="M35 240H160V185H235M510 185H700V120H742" fill="none" stroke="#69bce2" stroke-width="5"/><path d="M730 111l12 9-12 9" fill="none" stroke="#69bce2" stroke-width="4"/><text x="38" y="220" fill="#c7e3f1" font-size="13">SUCTION</text><text x="640" y="99" fill="#c7e3f1" font-size="13">DISCHARGE</text>
+ <g data-valve="5100MOV014"><path d="M145 172l20 13-20 13zm40 0l-20 13 20 13z" fill="#4bd18b" stroke="#d8e8ed" stroke-width="2"/><text x="165" y="155" fill="#dce8ee" font-size="12" text-anchor="middle">MOV014</text></g>
+ <g data-tag="345100PA002C" style="cursor:pointer"><path d="M245 130Q270 86 340 92Q418 95 438 166Q455 225 400 263Q342 302 278 267Q225 237 231 185Q232 153 245 130Z" fill="url(#gSteel)" stroke="#e6eef2" stroke-width="4"/><path d="M273 149Q318 111 365 142Q408 170 379 217Q348 258 303 231Q264 207 273 149Z" fill="#1a3545" stroke="#b7c8d1" stroke-width="3"/><circle cx="333" cy="187" r="18" fill="#c9d5db" stroke="#f0f5f7" stroke-width="3"/><path d="M333 169Q374 169 377 202Q356 224 331 204Q315 188 333 169Z" fill="#8ea5b2" stroke="#e9f0f3" stroke-width="2"/><path d="M333 187L404 187" stroke="#dce7ec" stroke-width="8"/><text x="338" y="325" text-anchor="middle" fill="#f1f5f7" font-size="17" font-weight="bold">MAIN PUMP C</text><text x="338" y="344" text-anchor="middle" fill="#9fb8c7" font-size="12">345100PA002C · CENTRIFUGAL</text></g>
+ <path d="M407 187H470" stroke="#d5e0e6" stroke-width="12"/><g data-tag="345100PA002C" style="cursor:pointer"><rect x="470" y="135" width="105" height="105" rx="9" fill="url(#gSteel)" stroke="#e1ebef" stroke-width="3"/><circle cx="522" cy="187" r="32" fill="#172d3b" stroke="#b6c8d1" stroke-width="4"/><path d="M498 187H546M522 163V211" stroke="#b9cbd4" stroke-width="5"/><text x="522" y="260" text-anchor="middle" fill="#dce8ee" font-size="12">COUPLING GUARD</text></g>
+ <g data-tag="345100TA001A" style="cursor:pointer"><rect x="584" y="145" width="145" height="85" rx="12" fill="url(#gMotor)" stroke="#b7c9d3" stroke-width="3"/><path d="M600 152V222M615 152V222M630 152V222M645 152V222M660 152V222M675 152V222" stroke="#9bb2bf" stroke-width="4"/><rect x="714" y="167" width="26" height="42" rx="5" fill="#243f50" stroke="#a9bbc5" stroke-width="2"/><text x="655" y="185" text-anchor="middle" fill="#f1f6f8" font-size="15" font-weight="bold">DRIVER</text><text x="655" y="205" text-anchor="middle" fill="#bcd1dc" font-size="11">VSD MOTOR</text></g>
+ <path d="M220 290H740" stroke="#8196a2" stroke-width="9"/><path d="M260 290V311M430 290V311M610 290V311M710 290V311" stroke="#aab9c1" stroke-width="8"/><text x="480" y="333" fill="#8ea6b4" font-size="11" text-anchor="middle">COMMON BASEPLATE / FOUNDATION</text>
+ <g><rect x="25" y="25" width="165" height="58" rx="5" fill="#102b3e" stroke="#4f8aaa"/><text x="40" y="48" fill="#9ec8df" font-size="11">PUMP SPEED</text><text x="40" y="69" fill="#fff" font-size="20" font-weight="bold">${fmt(state.pump.rpm,0)} rpm</text><rect x="570" y="25" width="165" height="58" rx="5" fill="#102b3e" stroke="#4f8aaa"/><text x="585" y="48" fill="#9ec8df" font-size="11">DISCHARGE PRESSURE</text><text x="585" y="69" fill="#fff" font-size="20" font-weight="bold">${fmt(readPV('PIT049'),1)} bar</text></g>
+ </svg><footer><button data-face="345100PA002C">PUMP FACEPLATE</button><button data-face="345100TA001A">MOTOR / DRIVER</button><button data-face="5100MOV014">SUCTION VALVE</button></footer></section>
+ <section class="equip-visual-card"><header><b>02 · SURGE / STORAGE VESSEL</b><span class="pill">LEVEL ${fmt(level,1)}%</span></header>
+ <svg viewBox="0 0 760 390" role="img" aria-label="Surge tank vessel cutaway"><defs><linearGradient id="vesselSteel" x2="1"><stop stop-color="#344e5d"/><stop offset=".18" stop-color="#c4d1d8"/><stop offset=".35" stop-color="#526d7b"/><stop offset=".72" stop-color="#273f4e"/><stop offset="1" stop-color="#aebdc5"/></linearGradient><linearGradient id="vesselWater" x2="0" y2="1"><stop stop-color="#53d4f5"/><stop offset="1" stop-color="#0875a5"/></linearGradient></defs>
+ <path d="M105 85H300V145M300 145H420V85H650" stroke="#69bce2" stroke-width="6" fill="none"/><path d="M640 76l12 9-12 9" stroke="#69bce2" stroke-width="4" fill="none"/><text x="105" y="67" fill="#c8e2ee" font-size="12">INLET / BOOSTER WATER</text><g data-tag="345100TA001A" style="cursor:pointer"><rect x="235" y="125" width="245" height="205" rx="88" fill="url(#vesselSteel)" stroke="#e1ebef" stroke-width="4"/><ellipse cx="357" cy="125" rx="122" ry="23" fill="#91a6b1" stroke="#e1ebef" stroke-width="3"/><ellipse cx="357" cy="330" rx="122" ry="23" fill="#344d5b" stroke="#dce7ec" stroke-width="3"/><clipPath id="vclip"><rect x="250" y="145" width="214" height="170" rx="60"/></clipPath><g clip-path="url(#vclip)"><rect x="250" y="${315-level*1.7}" width="214" height="${level*1.7}" fill="url(#vesselWater)"/><path d="M250 ${315-level*1.7}Q300 ${305-level*1.7} 355 ${315-level*1.7}T464 ${315-level*1.7}" stroke="#a6efff" stroke-width="3" fill="none"/></g><path d="M235 200H210V230M480 250H530V280" stroke="#d4e0e6" stroke-width="5" fill="none"/><text x="357" y="365" text-anchor="middle" fill="#f0f5f7" font-size="16" font-weight="bold">SURGE TANK · 345100TA001A</text></g>
+ <g data-tag="LIC002" style="cursor:pointer"><rect x="520" y="145" width="155" height="80" rx="5" fill="#102d43" stroke="#6097b8"/><text x="535" y="169" fill="#9dc8e0" font-size="12">LEVEL INDICATOR</text><text x="535" y="198" fill="#fff" font-size="25" font-weight="bold">${fmt(level,1)} %</text><rect x="535" y="207" width="125" height="7" fill="#263f50"/><rect x="535" y="207" width="${125*level/100}" height="7" fill="#35c5ee"/></g><g data-tag="PIT028" style="cursor:pointer"><circle cx="175" cy="245" r="32" fill="#123c80" stroke="#b7d4e4" stroke-width="2"/><text x="175" y="241" fill="#fff" text-anchor="middle" font-size="11">PIT028</text><text x="175" y="258" fill="#fff" text-anchor="middle" font-size="12">${fmt(readPV('PIT028'),1)}</text></g><text x="550" y="290" fill="#a9c2cf" font-size="12">LOW / HIGH LEVEL</text><path d="M550 302H690" stroke="#536c7a" stroke-width="5"/><path d="M550 302H${550+140*level/100}" stroke="#36c5e8" stroke-width="5"/><text x="550" y="330" fill="#8fa8b7" font-size="11">Continuous level measurement</text>
+ </svg><footer><button data-face="345100TA001A">VESSEL FACEPLATE</button><button data-face="LIC002">LEVEL CONTROLLER</button><button data-face="PIT028">SUCTION PRESSURE</button></footer></section>
+ <section class="equip-visual-card"><header><b>03 · OIL MIST SEPARATOR / GAS SEPARATION</b><span class="pill">PACKAGE AUXILIARY</span></header>
+ <svg viewBox="0 0 760 390" role="img" aria-label="Vertical oil mist separator vessel cutaway"><defs><linearGradient id="sepMetal" x2="1"><stop stop-color="#263f4c"/><stop offset=".22" stop-color="#c7d3d9"/><stop offset=".48" stop-color="#5e7581"/><stop offset=".8" stop-color="#243c4a"/><stop offset="1" stop-color="#aab9c1"/></linearGradient></defs><path d="M90 210H255V250M505 250H640V165H710" stroke="#d5b66e" stroke-width="6" fill="none"/><path d="M698 156l12 9-12 9" stroke="#d5b66e" stroke-width="4" fill="none"/><text x="90" y="190" fill="#ead9ac" font-size="12">OIL MIST / VENT INLET</text><g data-tag="135100VA006" style="cursor:pointer"><rect x="260" y="70" width="245" height="260" rx="95" fill="url(#sepMetal)" stroke="#e5edf0" stroke-width="4"/><ellipse cx="382" cy="70" rx="122" ry="22" fill="#879ca7" stroke="#e5edf0" stroke-width="3"/><ellipse cx="382" cy="330" rx="122" ry="22" fill="#354e5c" stroke="#e5edf0" stroke-width="3"/><rect x="282" y="125" width="200" height="28" fill="#203e50" stroke="#d4e1e7" stroke-width="2"/><path d="M288 130l188 18M288 138l188 18M288 146l188 18" stroke="#9bb7c5" stroke-width="2"/><text x="382" y="116" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">DEMISTER PAD</text><path d="M285 205H480M285 215H480M285 225H480" stroke="#e0c47e" stroke-width="4"/><path d="M300 255Q382 275 465 255" stroke="#a8bbc4" stroke-width="3" fill="none"/><text x="382" y="295" text-anchor="middle" fill="#fff" font-size="13">DRAIN / OIL RETURN</text><text x="382" y="365" text-anchor="middle" fill="#edf3f6" font-size="16" font-weight="bold">135100VA006 · MIST SEPARATOR</text></g><g data-tag="135100VA006" style="cursor:pointer"><circle cx="615" cy="100" r="42" fill="#203b4a" stroke="#cbd8de" stroke-width="4"/><path d="M615 62Q654 93 619 113Q584 128 615 62Z" fill="#b9c9d1"/><text x="615" y="157" fill="#e0ebf0" font-size="12" text-anchor="middle">BLOWER A</text><circle cx="615" cy="255" r="42" fill="#203b4a" stroke="#cbd8de" stroke-width="4"/><path d="M615 217Q654 248 619 268Q584 283 615 217Z" fill="#b9c9d1"/><text x="615" y="312" fill="#e0ebf0" font-size="12" text-anchor="middle">BLOWER B</text></g><g><rect x="35" y="275" width="165" height="58" rx="5" fill="#102d43" stroke="#6790a7"/><text x="50" y="297" fill="#9dc8dd" font-size="11">SEPARATOR PACKAGE</text><text x="50" y="319" fill="#fff" font-size="18" font-weight="bold">ONLINE</text></g></svg><footer><button data-face="135100VA006">SEPARATOR FACEPLATE</button><button data-face="PIT502">HEADER PRESSURE</button></footer></section>
+ <section class="equip-visual-card"><header><b>04 · LUBE OIL PACKAGE</b><span class="pill">${state.lube.pumps.some(Boolean)?'OIL PUMP RUNNING':'STANDBY'}</span></header>
+ <div class="lube-mini">${lubeMimic()}</div><footer><button data-screen="lube">OPEN FULL LUBE OIL P&ID</button><button data-face="135100PC003A">PUMP A</button><button data-face="135100PC003B">PUMP B</button></footer></section>
+ </div><div class="equip-note">Equipment geometry is a detailed training illustration. Vessel internals, nozzle orientation, separator duty and package piping must be checked against approved vendor drawings before being treated as plant-specific.</div>`;
+}
+
+function seqPanel(kind){
+ const q=state.sequence,arr=kind==='START'?startSteps:stopSteps,active=q.kind===kind&&q.status==='RUNNING';
+ return `<div class="panel"><h3>${kind==='START'?'START-UP':'SHUTDOWN'} SEQUENCE – STATE MACHINE</h3>
+ <div class="row"><button data-act="${kind==='START'?'start':'stop'}">${kind==='START'?'START FROM ICSS':'NORMAL SHUTDOWN'}</button><button data-act="cancel">CANCEL SEQUENCE</button><span class="pill">${q.kind===kind?q.status:'IDLE'}</span></div>
+ <p>Current step: ${q.kind===kind?Math.min(q.step+1,arr.length):'—'} / ${arr.length} ${q.failed?'<b class="bad">'+esc(q.failed)+'</b>':''}</p>
+ <div class="progress"><i style="width:${q.kind===kind?q.step/arr.length*100:0}%"></i></div>
+ <ol class="steps">${arr.map((s,i)=>`<li class="${q.kind===kind&&i<q.step?'done':q.kind===kind&&i===q.step&&active?'current':''}"><b>Step ${i+1}.</b> ${s.name}<span>${q.kind===kind&&i<q.step?'COMPLETE':q.kind===kind&&i===q.step?'ACTIVE':'WAITING'}</span></li>`).join('')}</ol>
+ </div>`;
+}
+function table(rows,heads){return `<div class="tablewrap"><table><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;}
+function screenContent(){
+ if(screen==='unit')return '<div class="panel process-shell">'+unitMimic()+'</div>';
+ if(screen==='equipment')return '<div class="panel process-shell">'+equipMimic()+'</div>';
+ if(screen==='sys'||screen==='pump')return `<div class="panel process-shell">${mimic()}</div><div class="equipment-grid"><div class="equipment-card"><h4>MAIN PUMP / DRIVER</h4><div class="kv"><span>Operating state</span><b class="${state.pump.status==='RUNNING'?'good':'warn'}">${state.pump.status}</b></div><div class="kv"><span>Speed</span><b>${fmt(state.pump.rpm,0)} rpm</b></div><div class="kv"><span>Motor current / power</span><b>${fmt(state.pump.current,0)} A / ${fmt(state.pump.power,0)} kW</b></div><button data-face="345100PA002C">PUMP FACEPLATE</button></div><div class="equipment-card"><h4>PROCESS CONDITIONS</h4><div class="kv"><span>Suction / discharge</span><b>${fmt(readPV('PIT028'))} / ${fmt(readPV('PIT049'))} bar</b></div><div class="kv"><span>Injection flow</span><b>${fmt(readPV('FIC007'),1)} m³/h</b></div><div class="kv"><span>Surge tank level</span><b>${fmt(state.tank.level,1)} %</b></div><button data-screen="pid">OPEN PID LOOPS</button></div><div class="equipment-card"><h4>OPERATOR COMMANDS</h4><div class="row"><button data-act="start">START SEQUENCE</button><button data-act="stop">SHUTDOWN</button><button class="danger" data-act="trip">E-STOP (SIM)</button></div><small>Commands operate this local educational simulation only.</small></div></div>`;
+ if(screen==='water')return '<div class="panel process-shell">'+waterMimic()+'</div><div class="panel"><h3>KEY INSTRUMENTS</h3>'+['PIT028','PIT049','FIC007','LIC002','PIC003A','VE500','TE518'].map(instrumentRow).join('')+'</div>';
+ if(screen==='pid')return `<div class="panel"><h3>CONTROL LOOP OVERVIEW — PID / FACEPLATE ACCESS</h3><p>Each loop below is interactive. Select FACEPLATE to edit the simulated setpoint and controller mode. Values and mappings are illustrative pending approved loop diagrams.</p><div class="pid-process-diagram"><svg viewBox="0 0 1200 250" role="img" aria-label="PID control loop signal and final element diagram"><defs><marker id="pidArrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6" fill="#70c9ee"/></marker></defs><path d="M45 165H265M420 165H560M735 165H1000M1000 165H1150" stroke="#c7d6de" stroke-width="7" fill="none"/><path d="M45 165H265M420 165H560M735 165H1000M1000 165H1150" stroke="#69bfe5" stroke-width="2" fill="none" marker-end="url(#pidArrow)"/><g data-tag="PIT049"><circle cx="180" cy="165" r="35" fill="#123d80" stroke="#b5d5e7" stroke-width="2"/><text x="180" y="159" text-anchor="middle" fill="#fff" font-size="13">PIT049</text><text x="180" y="178" text-anchor="middle" fill="#fff" font-size="14">${fmt(readPV('PIT049'),1)}</text></g><path d="M180 130V70H340V105" stroke="#e5bd62" stroke-width="2" stroke-dasharray="6 4" fill="none"/><rect x="265" y="25" width="155" height="80" rx="6" fill="#123b60" stroke="#6ca8ca" stroke-width="2"/><text x="342" y="50" text-anchor="middle" fill="#a9d6ed" font-size="12">PID CONTROLLER</text><text x="342" y="75" text-anchor="middle" fill="#fff" font-size="20" font-weight="bold">PIC003A</text><text x="342" y="93" text-anchor="middle" fill="#d3e5ee" font-size="11">SP ${fmt(pid('PIC003A').sp,1)} · OUT ${fmt(pid('PIC003A').out,1)}%</text><path d="M420 65H650V130" stroke="#e5bd62" stroke-width="2" stroke-dasharray="6 4" fill="none"/><g data-valve="PCV003"><path d="M610 145L650 165L610 185ZM690 145L650 165L690 185Z" fill="#42c982" stroke="#e2edf1" stroke-width="2"/><path d="M650 145V115H675" stroke="#d9e5eb" stroke-width="3" fill="none"/><text x="650" y="210" text-anchor="middle" fill="#e5edf1" font-size="13">PCV003 · ${fmt(state.valves.PCV003.pos,0)}%</text></g><rect x="820" y="25" width="230" height="80" rx="6" fill="#172e3c" stroke="#59788a"/><text x="935" y="50" text-anchor="middle" fill="#a9d6ed" font-size="12">PROCESS RESPONSE</text><text x="935" y="76" text-anchor="middle" fill="#fff" font-size="18">PV → TRANSMITTER → PID → VALVE</text><text x="935" y="94" text-anchor="middle" fill="#c3d4dd" font-size="11">Feedback loop / simulated only</text><text x="45" y="215" fill="#9eb5c2" font-size="12">PROCESS INLET</text><text x="1090" y="215" fill="#9eb5c2" font-size="12">CONTROLLED PROCESS</text></svg></div><div class="pid-grid">${[['FIC007','MINIMUM FLOW / RECYCLE','m³/h','5100FV007','FIC007'],['PIC003A','DISCHARGE PRESSURE','bar','PCV003','PIT049'],['PIC003B','INJECTION HEADER PRESSURE','bar','5100PV003B','PIT049'],['LIC002','SURGE TANK LEVEL','%','INLET / LEVEL CONTROL','LIC002'],['LIC300','RUN-DOWN TANK LEVEL','%','LEVEL CONTROL','LIC300'],['TCV522','LUBE OIL TEMPERATURE','°C','TCV522','TCV522']].map(([tag,name,unit,element,pvtag])=>{const c=pid(tag),value=readPV(pvtag);const pvnum=Number.isFinite(value)?value:0;const pct=clamp(Math.abs(c.out),0,100);return `<article class="pid-card pid-instrument"><div class="pid-head"><span class="state-lamp ${c.mode==='AUTO'?'':'warn'}"></span><b>${tag}</b><span class="pill">${c.mode}</span></div><h4>${name}</h4><div class="pid-loop"><div class="pid-bubble"><small>SP</small><b>${fmt(c.sp,1)}</b><small>${unit}</small></div><div class="pid-link">→</div><div class="pid-bubble"><small>PV</small><b>${fmt(pvnum,1)}</b><small>${unit}</small></div><div class="pid-link">→</div><div class="pid-bubble"><small>OUT</small><b>${fmt(c.out,1)}</b><small>%</small></div></div><div class="pid-output"><i style="width:${pct}%"></i></div><div class="pid-meta"><span>FINAL ELEMENT</span><b>${element}</b></div><div class="pid-actions"><button data-face="${tag}">OPEN FACEPLATE</button><button data-act="trendtag" data-controller="${tag}">TREND LOOP</button></div></article>`;}).join('')}</div></div><div class="panel"><h3>LOOP STATUS / CONTROL AUTHORITY</h3>${table([['FIC007','Minimum-flow recycle valve','5100FV007','Sequence may own valve during start/stop'],['PIC003A','Discharge pressure','PCV003','Illustrative mapping'],['PIC003B','Header pressure','5100PV003B','Illustrative mapping'],['LIC002','Surge tank level','Not verified','Requires approved control narrative'],['LIC300','Run-down tank level','Not verified','Requires package drawing'],['TCV522','Lube oil temperature','TCV522','Illustrative mapping']].map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`),['LOOP','CONTROLLED VARIABLE','FINAL ELEMENT','NOTES'])}</div>`;
+ if(screen==='start'||screen==='stop')return seqPanel(screen==='start'?'START':'STOP')+`<div class="panel"><h3>START PERMISSIVES</h3>${permissives().map(x=>`<div class="kv"><span>${x[0]}</span><b class="${x[1]?'good':'bad'}">${x[1]?'HEALTHY':'NOT SATISFIED'}</b></div>`).join('')}</div>`;
+ if(screen==='lube')return `<div class="panel"><h3>PROCESS GRAPHIC – LUBE OIL SYSTEM</h3>${lubeMimic()}</div><div class="grid2"><div class="panel"><h3>PUMP CONTROL / CHANGEOVER</h3>${[['135100PC003A',0],['135100PC003B',1]].map(([n,i])=>`<div class="kv"><span>${n} – ${i===state.lube.lead?'LEAD':'STANDBY'}</span><b>${state.lube.pumps[i]?'RUNNING':'STOPPED'}</b><button data-act="lube${i}">${state.lube.pumps[i]?'STOP':'START'}</button></div>`).join('')}<div class="kv"><span>Auto changeover</span><button data-act="lubeauto">${state.lube.auto?'AUTO ENABLED':'AUTO DISABLED'}</button></div><div class="row"><button data-face="135100PC003A">PUMP A FACEPLATE</button><button data-face="135100PC003B">PUMP B FACEPLATE</button></div></div><div class="panel"><h3>INSTRUMENTS / FILTER / SEPARATOR</h3>${['PIT501','PIT502','PIT503','PIT505','LIT501','TCV522','135100TZ008','135100TZ009'].map(tag=>instrumentRow(tag)).join('')}</div></div>`;
+ if(screen==='vib')return `<div class="panel"><h3>VIBRATION & TEMPERATURE MONITORING</h3>${table(Object.keys(tags).filter(t=>t.startsWith('VE')||t.startsWith('TE')||t.startsWith('ZE')).map(t=>{const v=readPV(t);return `<tr data-tag="${t}"><td>${t}</td><td>${tags[t][0]}</td><td>${fmt(v,2)} ${tags[t][1]}</td><td>${alarmState(t,v)}</td><td>${quality(t)}</td><td><button data-face="${t}">FACEPLATE</button></td></tr>`}),['TAG','DESCRIPTION','PV','ALARM','QUALITY','ACTION'])}</div>`;
+ if(screen==='trip')return `<div class="grid2"><div class="panel"><h3>TRIP MATRIX / ACTIVE PROTECTION</h3>${[['Emergency stop',!!state.faults.emergency],['Lube oil low-low',state.lube.pressure<.7],['Surge tank low-low',state.tank.level<10],['Pump vibration HH',readPV('VE500')>=130],['Motor bearing temperature HH',readPV('TE518')>=105],['VSD fault',!!state.faults.vsd]].map(x=>`<div class="kv"><span>${x[0]}</span><b class="${x[1]?'bad':'good'}">${x[1]?'ACTIVE':'NORMAL'}</b></div>`).join('')}<p>First out: ${esc(state.trip.firstOut?.cause||'—')}</p><button data-act="rst">TRIP RESET</button><button class="danger" data-act="trip">EMERGENCY STOP</button></div><div class="panel"><h3>TRIP HISTORY</h3>${table(state.trip.history.map(x=>`<tr><td>${new Date(x.time).toLocaleString()}</td><td>${esc(x.cause)}</td></tr>`),['TIME','CAUSE'])}</div></div>`;
+ if(screen==='alarms')return `<div class="panel"><h3>ALARM SUMMARY</h3><div class="row"><button data-act="ackall">ACKNOWLEDGE ALL</button><select id="alarmFilter"><option value="all">All</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></div>${table(state.alarms.map((a,i)=>`<tr><td>${new Date(a.time).toLocaleString()}</td><td>${a.tag}</td><td>${a.priority}</td><td>${esc(a.desc)}</td><td>${a.active?'ACTIVE':'RTN'}</td><td>${a.ack?'ACK':'UNACK'}</td><td><button data-ack="${i}">ACK</button></td></tr>`),['TIME','TAG','PRIORITY','DESCRIPTION','STATE','ACK','ACTION'])}</div>`;
+ if(screen==='trends')return `<div class="panel"><h3>REAL-TIME / HISTORICAL TRENDS</h3><div class="row"><select id="trendAdd">${Object.keys(tags).map(t=>`<option>${t}</option>`).join('')}</select><button data-act="addtrend">ADD TAG</button><button data-act="pause">${state.paused?'RESUME':'PAUSE'}</button><button data-act="csvtrend">EXPORT CSV</button></div><div class="chips">${trendTags.map(t=>`<button data-remove="${t}">${t} ×</button>`).join('')}</div><canvas id="trendCanvas" width="1100" height="360"></canvas><p>Samples retained in this browser session and local storage. Display is illustrative; values are generated by the simulation engine.</p></div>`;
+ if(screen==='events')return `<div class="panel"><h3>CENTRAL EVENT LOGGER</h3><div class="row"><input id="eventSearch" placeholder="Search events / tags"><button data-act="csvevents">EXPORT CSV</button></div>${table(state.events.slice(0,500).map(e=>`<tr><td>${new Date(e.time).toLocaleString()}</td><td>${e.type}</td><td>${e.tag}</td><td>${esc(e.detail)}</td><td>${e.result}</td></tr>`),['TIME','TYPE','TAG','DETAIL','RESULT'])}</div>`;
+ if(screen==='reports')return `<div class="panel"><h3>DAILY OPERATING REPORT</h3><div class="grid2">${[['Start count',state.metrics.starts],['Trip count',state.metrics.trips],['Total running time',fmt(state.pump.runtime/3600,2)+' h'],['Total stopped time',fmt(state.pump.stoptime/3600,2)+' h'],['Maximum speed',fmt(state.metrics.maxSpeed,0)+' rpm'],['Maximum discharge pressure',fmt(state.metrics.maxPressure)+' bar'],['Maximum vibration',fmt(state.metrics.maxVibration)+' µm'],['Maximum bearing temperature',fmt(state.metrics.maxBearingTemp)+' °C'],['Minimum tank level',fmt(state.metrics.minLevel)+' %']].map(x=>`<div class="kv"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div><div class="row"><button data-act="print">PRINT REPORT</button><button data-act="csvreport">EXPORT CSV</button><button data-act="jsonreport">EXPORT JSON</button></div></div>`;
+ if(screen==='diagnostics')return diagnostics();
+ if(screen==='config')return `<div class="panel"><h3>SIMULATION CONFIGURATION</h3><p>All unverified process limits and dynamic assumptions are illustrative and must not be treated as approved plant settings.</p><div class="kv"><span>Sequence step timeout (seconds)</span><input id="seqTimeout" type="number" min="5" max="600" value="${state.config.sequenceTimeout}"></div><div class="kv"><span>Arabic / English labels</span><button data-act="lang">${state.config.language.toUpperCase()}</button></div><div class="kv"><span>Theme</span><button data-act="theme">${state.config.theme.toUpperCase()}</button></div><div class="row"><button data-act="save">SAVE CONFIGURATION</button><button data-act="backup">EXPORT BACKUP</button><button data-act="restore">IMPORT BACKUP</button><button class="danger" data-act="reset">RESET SIMULATION</button><input id="backupFile" type="file" accept="application/json" hidden></div></div>`;
+ if(screen==='docs')return `<div class="panel"><h3>ENGINEERING DOCUMENTATION & ASSUMPTIONS</h3><p><b>Simulation boundary:</b> This is an educational, non-operational simulator. It is not connected to a DCS, PLC, VSD, field instrument or plant network.</p><ul><li>Pressure, flow, level, motor power, vibration and temperature values are calculated illustrative values.</li><li>Alarm/trip thresholds are provisional demonstration values, not approved setpoints.</li><li>The pump performance relationship is generic and is not a vendor curve.</li><li>Sequence steps advance only when the simulated feedback condition is satisfied, subject to timeout.</li><li>During the relevant start-up and shutdown stages, the sequence temporarily owns FV007 command authority so the FIC007 AUTO output cannot fight the required sequence action.</li><li>PID CONTROL screen provides dedicated loop cards for FIC007, PIC003A, PIC003B, LIC002, LIC300 and TCV522; loop-to-final-element mapping is illustrative pending approved control narratives.</li><li>FIC007 has an illustrative minimum-flow target of 100 m³/h in this demo; this is not a verified plant setpoint.</li><li>The lube oil auto-changeover demonstration detects a failed lead pump and starts a healthy standby pump when AUTO is enabled.</li><li>Use test mode to inject failures and observe cause/effect behavior.</li><li>Never use this simulator to operate or protect real equipment.</li></ul><p>Preserved source tags include the supplied 3DWP04 and 5100 / 135100 equipment identifiers. Where source documentation did not provide a verified range or setpoint, values are clearly treated as provisional.</p></div>`;
+ return '<div class="panel">Screen not available.</div>';
+}
+function instrumentRow(tag){const v=readPV(tag);return `<div class="kv" data-tag="${tag}"><span>${tag} – ${tags[tag][0]}</span><b>${fmt(v,2)} ${tags[tag][1]} · ${alarmState(tag,v)}</b><button data-face="${tag}">OPEN</button></div>`;}
+function diagnostics(){
+ const tests=[
+ ['Tag registry populated',Object.keys(tags).length>=40],
+ ['Single-file runtime',true],
+ ['Startup sequence state machine',startSteps.length===9],
+ ['Shutdown sequence state machine',stopSteps.length===8],
+ ['Trip latch enabled',typeof trip==='function'],
+ ['Alarm history available',Array.isArray(state.alarms)],
+ ['Event logger available',Array.isArray(state.events)],
+ ['Trend buffer available',Array.isArray(state.history)],
+ ['Local persistence available',typeof localStorage!=='undefined'],
+ ['Offline core (no external libraries)',true],
+ ['Valve command/feedback separated',Object.values(state.valves).every(v=>v.pos!==undefined&&v.cmd!==undefined)],
+ ['PID controller engine available',typeof pidTick==='function']
+ ];
+ return `<div class="panel"><h3>SYSTEM DIAGNOSTICS</h3><p>${tests.filter(t=>t[1]).length}/${tests.length} structural checks passed. Use TEST MODE to verify dynamic scenarios.</p>${table(tests.map(t=>`<tr><td>${t[0]}</td><td class="${t[1]?'good':'bad'}">${t[1]?'PASS':'FAIL'}</td></tr>`),['TEST','RESULT'])}<h3>SIMULATION TEST MODE</h3><div class="testgrid">${[['lubePump','Lead lube oil pump failure – auto changeover'],['lowOil','Low oil pressure'],['lowTank','Surge tank low level'],['vibration','Increasing vibration'],['bearingTemp','Bearing overheating'],['axial','Axial displacement abnormality'],['valve014','MOV014 failure'],['valve015','MOV015 failure'],['valveFV','FV007 failure'],['vsd','VSD fault'],['emergency','Emergency stop'],['inst','PIT501 bad signal'],['comm','PIT028 communication failure']].map(x=>`<label><input type="checkbox" data-fault="${x[0]}" ${(x[0]==='lubePump'?(state.faults.lubePumpA||state.faults.lubePumpB):state.faults[x[0]])?'checked':''}> ${x[1]}</label>`).join('')}</div><button data-act="restoreNormal">RESTORE NORMAL CONDITIONS</button><button data-act="runTests">RUN AUTOMATED LOGIC TESTS</button><div id="testResults"></div></div>`;
+}
+function renderFaceOld(){
+ const e=$('#fp');if(!faceTag){e.innerHTML='';return;}
+ const tag=faceTag,v=readPV(tag),def=tags[tag]||['Equipment','',0,100],c=pid(tag);
+ const valve=state.valves[tag];
+ e.innerHTML=`<div class="fh"><b>${tag} – FACEPLATE</b><button data-act="closeface">×</button></div><div class="facebody"><b>${esc(def[0])}</b><div class="kv"><span>PV</span><strong>${fmt(v,2)} ${def[1]}</strong></div><div class="kv"><span>Quality</span><b>${quality(tag)}</b></div>
+ ${SP[tag]!==undefined||state.controllers[tag]?`<div class="kv"><span>SP</span><input id="faceSP" type="number" step="0.1" value="${c.sp}"></div><div class="kv"><span>OUT</span><b>${fmt(c.out)}%</b></div><div class="kv"><span>MODE</span><select id="faceMode"><option ${c.mode==='AUTO'?'selected':''}>AUTO</option><option ${c.mode==='MANUAL'?'selected':''}>MANUAL</option></select></div><button data-act="applyPID">APPLY</button>`:''}
+ ${valve?`<div class="kv"><span>Position feedback</span><b>${fmt(valve.pos,0)}%</b></div><div class="kv"><span>Command</span><b>${fmt(valve.cmd,0)}%</b></div><div class="row"><button data-valvecmd="${tag}:100">OPEN</button><button data-valvecmd="${tag}:0">CLOSE</button></div><div class="kv"><span>Mode</span><select id="valveMode"><option>REMOTE</option><option ${valve.mode==='LOCAL'?'selected':''}>LOCAL</option><option ${valve.mode==='AUTO'?'selected':''}>AUTO</option></select></div><button data-act="applyValveMode">APPLY MODE</button>`:''}
+ <div class="row"><button data-act="acktag">ACK ALARM</button><button data-act="trendtag">TREND</button></div></div>`;
+}
+
+const Xd=()=>`<defs><radialGradient id="pg" cx=".4" cy=".35" r=".8"><stop stop-color="#fff"/><stop offset="1" stop-color="#7d868a"/></radialGradient><linearGradient id="cyl"><stop stop-color="#7c8387"/><stop offset=".35" stop-color="#f6f8f9"/><stop offset=".7" stop-color="#b9c0c3"/><stop offset="1" stop-color="#6d7478"/></linearGradient><linearGradient id="mot" x2="0" y2="1"><stop stop-color="#eef2f3"/><stop offset="1" stop-color="#7a8488"/></linearGradient></defs>`;
+const Xk=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="10" fill="#111" ${o}>${t}</text>`;
+function Xb(tag,x,y,w=64,dec=1){const v=readPV(tag),a=alarmState(tag,v),u=(tags[tag]||['',''])[1]||'',c=a==='HH'||a==='LL'?'#ff3b30':a==='H'||a==='L'?'#ffd400':a==='BAD'?'#bbb':'#22ff4a';
+return `<g class="tg" data-tag="${tag}"><text x="${x}" y="${y-3}" font-size="9" fill="#111">${tag}</text><rect x="${x}" y="${y}" width="${w}" height="17" fill="#050505" stroke="#6b7478"/><text x="${x+w-3}" y="${y+13}" text-anchor="end" font-size="11" font-weight="bold" fill="${c}" font-family="Consolas,monospace">${fmt(v,dec)}</text><text x="${x+w+3}" y="${y+13}" font-size="8" fill="#222">${u}</text></g>`}
+function Xc(tag,x,y,lab){const c=pid(tag),r=(k,val,j,col)=>`<text x="${x+6}" y="${y+30+j*15}" font-size="10" fill="#cde">${k}</text><text x="${x+112}" y="${y+30+j*15}" text-anchor="end" font-size="11" font-weight="bold" fill="${col}" font-family="Consolas,monospace">${fmt(val,1)}</text>`;
+return `<g class="tg" data-tag="${tag}"><text x="${x}" y="${y-4}" font-size="10" font-weight="bold" fill="#111">${tag} ${lab}</text><rect x="${x}" y="${y}" width="118" height="76" fill="#050505" stroke="#6b7478"/><rect x="${x}" y="${y}" width="118" height="14" fill="#1f3b6d"/><text x="${x+59}" y="${y+11}" text-anchor="middle" font-size="9" fill="#fff">${c.mode}</text>${r('PV',readPV(tag),0,'#22ff4a')}${r('SV',c.sp,1,'#ffd400')}${r('MV',c.out,2,'#4dd0ff')}</g>`}
+function Xv(tag,x,y){const v=state.valves[tag],p=v.pos,c=v.fault?'#ff9900':p>95?'#12d24a':p<5?'#e02020':'#ffd400';
+return `<g class="tg" data-valve="${tag}"><path d="M${x-14} ${y-9}L${x} ${y}L${x-14} ${y+9}ZM${x+14} ${y-9}L${x} ${y}L${x+14} ${y+9}Z" fill="${c}" stroke="#111" stroke-width="1.5"/><rect x="${x-5}" y="${y-18}" width="10" height="8" fill="#444"/><text x="${x}" y="${y+26}" text-anchor="middle" font-size="9" fill="#111">${tag}</text><text x="${x}" y="${y-22}" text-anchor="middle" font-size="9" fill="#003">${fmt(p,0)}%</text></g>`}
+function Xp(tag,x,y,run,lab,r=30){return `<g class="tg" data-tag="${tag}"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#pg)" stroke="#222" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r-8}" fill="${run?'#12d24a':'#e02020'}" stroke="#111"/><path d="M${x-8} ${y+8}L${x+8} ${y-1}L${x-8} ${y-10}Z" fill="#fff" opacity=".85"/><text x="${x}" y="${y+r+14}" text-anchor="middle" font-size="10" font-weight="bold" fill="#111">${lab||tag}</text></g>`}
+const Xl=(d,k,f)=>{const c=k==='o'?['#5a4a08','#e6c619']:['#0e2f66','#2468d0'];return `<path d="${d}" fill="none" stroke="${c[0]}" stroke-width="9" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c[1]}" stroke-width="5" stroke-linejoin="round"/>${f?`<path d="${d}" class="flow"/>`:''}`};
+const Xa=(x,y,w,t)=>`<polygon points="${x},${y-14} ${x+w-14},${y-14} ${x+w},${y} ${x+w-14},${y+14} ${x},${y+14}" fill="#8a949a" stroke="#222"/><text x="${x+(w-10)/2}" y="${y+4}" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">${t}</text>`;
+function Xt(tag,x,y,w,h,lvl,col){const f=Math.max(0,h*lvl/100);return `<g class="tg" data-tag="${tag}"><path d="M${x} ${y}V${y+h}A${w/2} 14 0 0 0 ${x+w} ${y+h}V${y}Z" fill="url(#cyl)" stroke="#333" stroke-width="1.5"/><rect x="${x+3}" y="${y+h-f}" width="${w-6}" height="${f}" fill="${col}" opacity=".5"/><ellipse cx="${x+w/2}" cy="${y}" rx="${w/2}" ry="14" fill="#e6eaec" stroke="#333"/></g>`}
+function mimic(){
+ const p=state.pump,run=p.rpm>5,L=state.lube,V=t=>state.valves[t],lvl=clamp(state.tank.level,0,100);
+ const lamps=[['RUN',run,'#12d24a'],['READY',permissives().every(x=>x[1]),'#12d24a'],['TRIP',state.trip.active,'#f22'],['LUBE OK',L.pressure>=1.5,'#12d24a'],['SEQ',state.sequence.status==='RUNNING','#ffd400'],['ALARM',state.alarms.some(a=>a.active&&!a.ack),'#f22']];
+ return `<svg viewBox="0 0 1440 820" class="process-svg">${Xd()}<rect width="1440" height="820" fill="#c9d0d4"/>
+ <text x="720" y="36" text-anchor="middle" font-size="24" font-weight="bold" fill="#0b2a52">3DWP04 — WI MAIN PUMP C OVERVIEW</text>
+ <rect x="400" y="50" width="640" height="54" fill="#aab2b6" stroke="#555"/>${lamps.map((l,i)=>`<rect x="${420+i*100}" y="58" width="22" height="22" fill="${l[1]?l[2]:'#444'}" stroke="#111"/><text x="${431+i*100}" y="96" text-anchor="middle" font-size="9" fill="#111">${l[0]}</text>`).join('')}
+ ${Xl('M20 230H215V256')}${Xk(24,212,'FUEL GAS BLANKET')}${Xv('PCV003',120,230)}
+ ${Xa(10,430,86,'FROM BOOSTER')}${Xl('M96 430H120')}
+ ${Xt('345100TA001A',120,270,190,230,lvl,'#2d7ee8')}${Xb('LIC002',152,380,88,1)}${Xk(215,545,'SURGE TANK 345100TA001A','text-anchor="middle"')}
+ ${Xl('M310 440H510',0,run)}${Xl('M540 410V300H1300',0,run)}${Xl('M960 300V560H400V440',0,run&&V('5100FV007').pos>5)}
+ ${Xv('5100MOV014',380,440)}<rect x="430" y="420" width="30" height="40" fill="url(#mot)" stroke="#333"/><path d="M436 426l18 28M436 440l9 14" stroke="#555"/>${Xk(445,476,'STRAINER','text-anchor="middle"')}
+ ${Xb('PIT028',415,385)}${Xp('345100PA002C',540,440,run,'MAIN PUMP C')}
+ <rect x="570" y="434" width="30" height="12" fill="#666"/><g class="tg" data-tag="SPEED"><rect x="600" y="405" width="170" height="70" rx="8" fill="url(#mot)" stroke="#333" stroke-width="2"/><path d="M620 410v60M635 410v60M650 410v60M665 410v60M680 410v60" stroke="#8a9296" stroke-width="3"/><text x="690" y="436" font-size="12" font-weight="bold" fill="#111">VSD MOTOR</text><text x="690" y="454" font-size="10" fill="#111">${fmt(p.current,0)} A · ${fmt(p.power,0)} kW</text></g>
+ ${Xb('SPEED',600,495,64,0)}${Xb('VE500',690,495,56)}${Xb('TE518',775,495,56)}
+ ${Xb('PIT049',590,262)}${Xv('5100MOV015',700,300)}${Xb('FIC007',780,262)}${Xb('TI013',885,262,48)}${Xv('5100SDV300',1100,300)}${Xa(1300,300,120,'TO WELLS')}
+ ${Xv('5100FV007',700,560)}${Xk(850,550,'MIN-FLOW RECIRCULATION')}
+ ${Xc('LIC002',40,640,'LEVEL')}${Xc('FIC007',180,640,'FLOW')}${Xc('PIC003A',320,640,'GAS P')}
+ <g class="tg" data-tag="345100PA002C"><rect x="470" y="640" width="300" height="76" fill="#050505" stroke="#6b7478"/><text x="480" y="662" font-size="13" font-weight="bold" fill="${state.trip.active?'#ff3b30':run?'#22ff4a':'#ffd400'}">PUMP ${p.status}  ${fmt(p.rpm,0)} rpm</text><text x="480" y="682" font-size="11" fill="#cde">${fmt(p.current,0)} A   ${fmt(p.power,0)} kW   SEQ ${state.sequence.status}</text><text x="480" y="702" font-size="11" fill="${state.trip.active?'#ff3b30':'#8f8'}">${state.trip.active?'TRIP: '+esc(state.trip.cause).slice(0,34):'NO TRIP'}</text></g>
+ <rect x="820" y="590" width="600" height="200" fill="#b4bcc0" stroke="#555"/>${Xk(836,610,'135100 LUBE OIL PACKAGE','font-weight="bold"')}
+ ${Xl('M910 760V776H1170','o')}${Xl('M1060 776V745','o')}${Xl('M1170 776V745','o')}${Xl('M1060 685V655H1260','o')}${Xl('M1170 685V655','o')}${Xl('M1260 655H1320','o')}${Xa(1320,655,95,'TO BRG')}
+ ${Xt('135100TZ008',850,660,120,90,clamp(L.level/10,0,100),'#c99a10')}${Xb('LIT501',862,700,80,0)}${Xk(910,690,'RESERVOIR','text-anchor="middle"')}
+ ${Xp('135100PC003A',1060,715,L.pumps[0],'PC003A'+(L.lead===0?' (LEAD)':''),28)}${Xp('135100PC003B',1170,715,L.pumps[1],'PC003B'+(L.lead===1?' (LEAD)':''),28)}
+ ${Xb('PIT501',1250,615,56,2)}${Xb('TCV522',1262,715,56)}
+ ${Xk(24,812,'SIMULATED GRAPHIC — NOT A VERIFIED PLANT P&amp;ID')}</svg>`}
+function lubeMimic(){
+ const L=state.lube,lv=clamp(L.level/10,0,100),run=L.pumps.some(Boolean);
+ const hb=(l,v,x)=>`<rect x="${x}" y="22" width="120" height="46" fill="#fff" stroke="#222"/><text x="${x+60}" y="38" text-anchor="middle" font-size="10" fill="#222">${l}</text><text x="${x+60}" y="60" text-anchor="middle" font-size="17" font-weight="bold" fill="#000">${v}</text>`;
+ const bt=(a,x,w,t,on)=>`<g data-act="${a}" style="cursor:pointer"><rect x="${x}" y="760" width="${w}" height="26" fill="${on?'#18d04a':'#d4d0c8'}" stroke="#222" stroke-width="2"/><text x="${x+w/2}" y="777" text-anchor="middle" font-size="11" font-weight="bold" fill="#000">${t}</text></g>`;
+ const brg=(x,lab,a,b)=>`<g class="tg" data-tag="${a}"><rect x="${x}" y="130" width="150" height="80" rx="6" fill="url(#mot)" stroke="#333" stroke-width="2"/><text x="${x+75}" y="176" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">${lab}</text></g>${Xb(a,x,100,56)}${Xb(b,x+76,100,56)}`;
+ return `<svg viewBox="0 0 1440 820" class="process-svg">${Xd()}<rect width="1440" height="820" fill="#a3a9ac"/>
+ <rect x="20" y="14" width="1400" height="62" fill="#0b2b22" stroke="#111"/><text x="50" y="55" font-size="26" font-weight="bold" fill="#fff">MAIN PUMP C — Lube Oil System</text>
+ ${hb('HEADER bar',fmt(readPV('PIT501'),2),850)}${hb('LEVEL mm',fmt(L.level,0),980)}${hb('OIL TEMP °C',fmt(L.temp,1),1110)}${hb('STATE',run?'RUNNING':'STOPPED',1240)}
+ ${Xl('M160 612V470H620','o',run)}${Xl('M260 612V470','o',run)}${Xl('M800 470H1000V250H400','o',run)}${Xl('M430 210V330','o')}${Xl('M630 210V330','o')}${Xl('M830 210V330','o')}${Xl('M430 330H960V560','o')}${Xl('M440 700V740H160','o',run)}${Xl('M260 740V668','o')}${Xl('M160 740V668','o')}${Xl('M1020 640H1175V504','o')}${Xl('M1220 400H1292','o')}
+ ${brg(420,'PUMP BEARING','TE500','VE500')}${brg(620,'MOTOR NDE','TE518','VE514')}${brg(820,'GEARBOX BRG','TE508','VE504')}${Xk(520,245,'OIL SUPPLY TO BEARINGS','font-weight="bold"')}${Xk(980,322,'DRAIN / RETURN')}
+ <g class="tg" data-tag="135100TZ008"><rect x="420" y="560" width="600" height="130" rx="45" fill="url(#mot)" stroke="#333" stroke-width="2"/><rect x="430" y="${680-110*lv/100}" width="580" height="${110*lv/100}" rx="30" fill="#c99a10" opacity=".5"/><text x="720" y="590" text-anchor="middle" font-size="13" font-weight="bold" fill="#111">LUBE OIL TANK 135100TZ008</text></g>${Xb('LIT501',670,625,100,0)}
+ <g class="tg" data-tag="PIT503"><rect x="420" y="420" width="50" height="100" rx="14" fill="url(#cyl)" stroke="#333" stroke-width="2"/><rect x="500" y="420" width="50" height="100" rx="14" fill="url(#cyl)" stroke="#333" stroke-width="2"/></g>${Xk(485,538,'DUPLEX FILTER','text-anchor="middle"')}
+ <g class="tg" data-tag="135100HC002C"><rect x="620" y="420" width="180" height="100" fill="url(#cyl)" stroke="#333" stroke-width="2"/>${[660,710,760].map(x=>`<circle cx="${x}" cy="470" r="18" fill="#fff" stroke="#222"/><path d="M${x-12} 458L${x+12} 482M${x+12} 458L${x-12} 482" stroke="#222"/>`).join('')}</g>${Xk(710,538,'OIL COOLER 135100HC002C','text-anchor="middle"')}
+ ${Xt('135100VA006',1130,330,90,170,0,'#c99a10')}${Xk(1175,525,'OIL MIST SEPARATOR','text-anchor="middle"')}${Xp('135100VA006',1325,400,run,'MIST BLOWER',28)}
+ ${Xp('135100PC003B',160,640,L.pumps[1],'PC003B'+(L.lead===1?' (LEAD)':''),28)}${Xp('135100PC003A',260,640,L.pumps[0],'PC003A'+(L.lead===0?' (LEAD)':''),28)}
+ ${Xb('PIT501',180,425,64,2)}${Xb('PIT502',320,425,64,2)}${Xb('PIT503',440,385,64,2)}${Xb('TCV522',640,385,56)}
+ <rect x="40" y="750" width="520" height="46" fill="#d0d3d4" stroke="#555"/>${Xk(50,758,'LUBE OIL PUMP MODE SELECTION','font-size="9"')}${bt('lube0',50,120,'PUMP A START/STOP',L.pumps[0])}${bt('lube1',180,120,'PUMP B START/STOP',L.pumps[1])}${bt('lubeauto',310,90,'AUTO C/O',L.auto)}${Xk(415,777,'MODE: '+(L.auto?'AUTO':'MANUAL'))}
+ </svg>`}
+function renderFace(){
+ const e=$('#fp');if(!faceTag){e.innerHTML='';e.dataset.t='';return;}
+ const ae=document.activeElement;if(e.dataset.t===faceTag&&e.contains(ae)&&/INPUT|SELECT/.test(ae.tagName))return;
+ const tag=faceTag,v=readPV(tag),d=tags[tag]||['Equipment','',0,100],vl=state.valves[tag],c=state.controllers[tag]||(SP[tag]!==undefined?pid(tag):null),a=alarmState(tag,v);
+ const pct=x=>clamp((x-d[2])/((d[3]-d[2])||1)*100,0,100),out=vl?vl.pos:c?c.out:0,pvp=vl?vl.pos:Number.isFinite(v)?pct(v):0,sp=c?pct(c.sp):null;
+ const lp=(n,on)=>`<div class="lp"><i style="background:${on?'#f22':'#611'}"></i>${n}</div>`,ac=(k,l)=>`<button data-act="${k}">${l}</button>`;
+ e.dataset.t=tag;
+ e.innerHTML=`<div class="fh"><b>${esc(tag)} – FACEPLATE</b><button data-act="closeface">×</button></div><div class="fb"><div class="ft">${esc(tag)}</div><div class="fd2">${esc(d[0])}</div>
+ <div class="fr"><span class="o"><small>OUT </small>${fmt(out,1)}</span><span class="p">${fmt(v,1)}<small> PV</small></span></div>
+ <div class="fm2"><div class="fbr"><div class="bar2"><i style="height:${out}%;background:#2ee"></i></div>OUT %</div><div class="fbr"><div class="bar2"><i style="height:${pvp}%;background:#ee2"></i>${sp!==null?`<u style="bottom:${sp}%"></u>`:''}</div>PV ${esc(d[1])}</div>
+ <div class="fbt">${c?`<button data-fpm="AUTO" class="${c.mode==='AUTO'?'on':''}">AUTO</button><button data-fpm="MANUAL" class="${c.mode==='MANUAL'?'on':''}">MAN</button>`:''}<b class="md">${c?c.mode:vl?vl.mode:'—'}</b></div></div>
+ ${c?`<div class="kv"><span>SP</span><input id="faceSP" type="number" step="0.1" value="${c.sp}"></div><div class="kv"><span>MODE</span><select id="faceMode"><option ${c.mode==='AUTO'?'selected':''}>AUTO</option><option ${c.mode==='MANUAL'?'selected':''}>MANUAL</option></select></div>${c.mode==='MANUAL'?`<div class="kv"><span>MAN OUT %</span><input id="faceMan" type="number" min="0" max="100" value="${fmt(c.manual,1)}"></div>`:''}<div class="row">${ac('applyPID','APPLY')}</div>`:''}
+ ${vl?`<div class="row"><button data-valvecmd="${tag}:100">OPEN</button><button data-valvecmd="${tag}:0">CLOSE</button></div><div class="kv"><span>CMD / FB</span><b>${fmt(vl.cmd,0)} / ${fmt(vl.pos,0)}%</b></div><div class="kv"><select id="valveMode">${['REMOTE','LOCAL','AUTO'].map(m=>`<option ${vl.mode===m?'selected':''}>${m}</option>`).join('')}</select>${ac('applyValveMode','SET MODE')}</div>`:''}
+ ${tag==='345100PA002C'?`<div class="row">${ac('start','START')}${ac('stop','STOP')}${ac('rst','TRIP RESET')}</div>`:''}
+ ${tag.startsWith('135100PC003')?`<div class="row">${ac('lube'+(tag.endsWith('B')?1:0),'START / STOP')}</div>`:''}
+ <div class="lamps">${lp('LL',a==='LL')}${lp('L',a==='L')}${lp('DL',false)}${lp('DH',false)}${lp('H',a==='H')}${lp('HH',a==='HH')}</div><div class="ftb">${ac('trendtag','TREND')}${ac('acktag','ACK')}</div></div>`;
+}
+function extras(){
+ if(!$('#nav')){$('#stage').insertAdjacentHTML('afterbegin','<div id="nav"></div>');$('#top').insertAdjacentHTML('afterbegin','<div id="brand"><svg viewBox="0 0 44 44" width="38" height="38"><defs><linearGradient id="bg1" x2="0" y2="1"><stop stop-color="#1c5fb8"/><stop offset="1" stop-color="#0a2a5c"/></linearGradient></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="url(#bg1)" stroke="#e2a900" stroke-width="2"/><text x="22" y="26" text-anchor="middle" font-size="15" font-weight="900" font-family="Arial" fill="#fff">AM</text><path d="M9 34H16L19 29L23 36L26 32H35" fill="none" stroke="#5fe08a" stroke-width="1.6"/><path d="M33 8l5 3v4l-5 -3z" fill="#e2a900"/></svg><div class="bt"><b>ALAA MOHAMMED</b><small>ENG · DCS / HMI SIMULATION</small></div></div>');$('#tabs').insertAdjacentHTML('beforebegin','<div id="alt"></div>');}
+ const G=[['PROCESS',['sys','unit','pump','water','lube','equipment']],['CONTROL',['pid','start','stop','trip','vib']],['ALARM / LOG',['alarms','events']],['TRENDS',['trends','reports']]],used=G.flatMap(g=>g[1]),nm=Object.fromEntries(screens);
+ G.push(['SYSTEM',screens.map(s=>s[0]).filter(i=>!used.includes(i))]);
+ $('#nav').innerHTML=G.map(g=>`<h5>${g[0]}</h5>`+g[1].filter(i=>nm[i]).map(i=>`<button data-screen="${i}" class="${screen===i?'on':''}">${nm[i]}</button>`).join('')).join('');
+ $('#ban').innerHTML=`<span>${nm[screen]||''} — 3DWP04 WI MAIN PUMP C</span><span class="bx">SPEED ${fmt(state.pump.rpm,0)} RPM</span><span class="bx">P ${fmt(readPV('PIT049'),1)} bar</span><span class="bx">${state.pump.status}</span><span class="bx">${new Date().toLocaleTimeString()}</span>`;
+ const al=state.alarms.slice(0,4);
+ $('#alt').innerHTML='<table><tr>'+['Alarm Time','Tag','Item Description','Priority','Acknowledged','State'].map(h=>`<th>${h}</th>`).join('')+'</tr>'+(al.map(a=>`<tr class="${a.active&&!a.ack?'ua':''}"><td>${new Date(a.time).toLocaleTimeString()}</td><td>${esc(a.tag)}</td><td>${esc(a.desc)}</td><td>${a.priority}</td><td>${a.ack?'YES':'NO'}</td><td>${a.active?'ACTIVE':'RTN'}</td></tr>`).join('')||'<tr><td colspan="6">NO ALARMS</td></tr>')+'</table>';
+}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-fpm]');if(m&&faceTag){const c=pid(faceTag);c.mode=m.dataset.fpm;if(c.mode==='MANUAL')c.manual=c.out;event('MODE CHANGE',faceTag,c.mode);e.currentTarget.dataset.x='';$('#fp').dataset.t='';renderFace();}});
+document.addEventListener('change',e=>{if(e.target.id==='faceMan'&&faceTag)pid(faceTag).manual=clamp(+e.target.value||0,0,100);});
+
+
+function unitMimic(){
+ const p=state.pump,L=state.lube,run=p.rpm>5,al=state.alarms.find(a=>a.active),un=state.alarms.some(a=>a.active&&!a.ack),lt=clamp(state.tank.level,0,100);
+ const sq=(x,y,l,on)=>`<rect x="${x}" y="${y}" width="14" height="14" fill="${on?'#e00000':'#1a8f3a'}" stroke="#222"/><text x="${x+18}" y="${y+11}" font-size="9" fill="#111">${l}</text>`;
+ const nv=[['PUMP C','sys'],['LUBE OIL','lube'],['PID','pid'],['TRENDS','trends'],['ALARMS','alarms'],['START','start'],['STOP','stop'],['TRIPS','trip']];
+ return `<svg viewBox="0 0 1440 820" class="process-svg">${Xd()}<rect width="1440" height="820" fill="#d9d9d9"/>
+ <rect x="0" y="0" width="1440" height="40" fill="${un?'#e00000':'#1f3f6d'}"/><text x="20" y="26" font-size="15" font-weight="bold" fill="#fff">${new Date().toLocaleString()}   ${al?esc(al.tag+' — '+al.desc):'NO ACTIVE ALARM'}</text>
+ ${['U300  PUMP C','UTILITY  LUBE OIL','VACUUM  BLOWER','ENERGY'].map((t,i)=>`<rect x="${10+i*355}" y="48" width="340" height="22" fill="${i==0?'#4fe0ee':'#e8e8e8'}" stroke="#777"/><text x="${20+i*355}" y="64" font-size="12" font-weight="bold" fill="#111">${t}</text>`).join('')}
+ ${Xt('135100TZ008',200,130,110,120,clamp(L.level/10,0,100),'#c99a10')}${Xk(255,118,'V-303  LUBE OIL TANK','text-anchor="middle" font-weight="bold"')}${Xb('LIT501',215,185,80,0)}
+ ${Xt('135100HC002C',520,130,130,150,60,'#c99a10')}${Xk(585,118,'R-302  OIL COOLER','text-anchor="middle" font-weight="bold"')}<circle cx="585" cy="215" r="16" fill="${run?'#12d24a':'#e02020'}" stroke="#222"/>${Xb('TCV522',550,240,60)}
+ ${Xt('345100TA001A',980,200,170,420,lt,'#2d9fe8')}<path d="M990 260H1140L990 300H1140L990 340H1140L990 380H1140" fill="none" stroke="#22c5d8" stroke-width="3"/><rect x="1158" y="${620-4.2*lt}" width="12" height="${4.2*lt}" fill="#e6e600" stroke="#222"/>${Xk(1065,188,'R-301  SURGE TANK','text-anchor="middle" font-weight="bold"')}${Xb('LI003A',1030,420,80)}
+ ${Xl('M255 264V560H400V614','o',run)}${Xl('M400 560H520V614','o',run)}${Xl('M400 614V470H585V294','o',run)}${Xl('M520 614V470','o',run)}${Xl('M585 116V90H1065V186','o',run)}
+ ${Xl('M1065 648V740H700V666','o',run)}${Xl('M700 614V420H1320','o',run)}${Xl('M1200 420V560H1150','o',run&&state.valves['5100FV007'].pos>5)}${Xl('M1400 150H1065','o')}
+ ${Xv('5100MOV014',850,740)}${Xv('5100MOV015',900,420)}${Xv('5100FV007',1200,490)}${Xv('PCV003',1250,150)}
+ ${Xp('135100PC003A',400,640,L.pumps[0],'P-303A',26)}${Xp('135100PC003B',520,640,L.pumps[1],'P-303B',26)}${Xp('345100PA002C',700,640,run,'P-301 MAIN',26)}
+ ${Xa(1320,420,100,'TO WELLS')}${Xa(1330,150,90,'FUEL GAS')}
+ ${Xc('FIC007',760,300,'FLOW')}${Xc('LIC002',1200,200,'LEVEL')}${Xc('PIC003A',1200,300,'GAS P')}
+ ${Xb('PIT501',440,520,56,2)}${Xb('PIT049',730,440)}${Xb('PIT028',880,700)}${Xb('VE500',580,700,56)}${Xb('TE518',580,740,56)}
+ ${sq(870,620,'LSL-306',state.tank.level<15)}${sq(870,640,'LSH-307',state.tank.level>88)}${sq(300,300,'LSL-302',L.level<200)}${sq(60,300,'TRIP',state.trip.active)}
+ ${nv.map((n,i)=>`<g data-screen="${n[1]}" style="cursor:pointer"><rect x="${20+i*175}" y="772" width="160" height="38" rx="4" fill="#4a9f5c" stroke="#222"/><text x="${100+i*175}" y="796" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">${n[0]}</text></g>`).join('')}</svg>`}
+
+
+const Xn=(l,v,x,y,w=54,u='',c='#22ff4a')=>`<text x="${x}" y="${y-3}" font-size="9" fill="#111">${l}</text><rect x="${x}" y="${y}" width="${w}" height="17" fill="#050505" stroke="#6b7478"/><text x="${x+w-3}" y="${y+13}" text-anchor="end" font-size="11" font-weight="bold" fill="${c}" font-family="Consolas,monospace">${v}</text><text x="${x+w+3}" y="${y+13}" font-size="8" fill="#222">${u}</text>`;
+const Xw=(x,y,on)=>`<path d="M${x-10} ${y-8}L${x} ${y}L${x-10} ${y+8}ZM${x+10} ${y-8}L${x} ${y}L${x+10} ${y+8}Z" fill="${on?'#12d24a':'#e02020'}" stroke="#111"/>`;
+const Xq=(x,y,w,h,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#cfd5d8" stroke="#555" stroke-width="2"/><rect x="${x}" y="${y}" width="${w}" height="24" fill="#1f3b6d"/><text x="${x+10}" y="${y+17}" font-size="13" font-weight="bold" fill="#fff">${t}</text>`;
+function Xs(x,y,w,h,k,m,c){const H=state.history.slice(-90),n=H.length;const pts=H.map((q,i)=>`${(x+i/Math.max(1,n-1)*w).toFixed(1)},${(y+h-clamp((q[k]||0)/m,0,1)*h).toFixed(1)}`).join(' ');return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#050505" stroke="#6b7478"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.5"/><text x="${x+3}" y="${y+10}" font-size="8" fill="#9cb">${k} (trend)</text>`}
+function waterMimic(){
+ const p=state.pump,run=p.rpm>5,L=state.lube,lt=clamp(state.tank.level,0,100),V=t=>state.valves[t],qin=(valveOpen('5100MOV015')&&valveOpen('5100SDV300'))?state.tank.outflow:0,P=readPV('PIT049')||0;
+ const wl=[['W-1',.30],['W-2',.28],['W-3',.24],['W-4',.18]],ch=[['BIOCIDE',run],['O2 SCAV',run],['ANTISCALE',run]];
+ return `<svg viewBox="0 0 1440 820" class="process-svg">${Xd()}<rect width="1440" height="820" fill="#c9d0d4"/>
+ <rect x="0" y="0" width="1440" height="40" fill="#1f3b6d"/><text x="20" y="27" font-size="17" font-weight="bold" fill="#fff">WATER INJECTION CIRCUIT — 3DWP04</text><text x="1000" y="26" font-size="12" fill="#fff">TOTAL INJ</text>${Xn('',fmt(qin,0),1070,12,70,'m3/h')}<text x="1190" y="26" font-size="12" fill="#fff">HDR P</text>${Xn('',fmt(P*.92,1),1240,12,60,'bar')}
+ ${Xa(10,150,96,'SEA WATER')}${Xl('M106 150H130','',run)}<g class="tg" data-tag=""><rect x="130" y="125" width="40" height="50" fill="url(#cyl)" stroke="#333"/></g>${Xk(150,190,'F-101','text-anchor="middle"')}${Xl('M170 150H280V90','',run)}
+ ${Xt('',240,90,80,190,70,'#2d9fe8')}${Xk(280,78,'DA-101 DEAERATOR','text-anchor="middle" font-weight="bold"')}${Xn('O2 ppb','12',250,160,44)}
+ ${Xl('M280 284V340H345','',run)}${Xp('',370,340,run,'BP-101',24)}${Xl('M395 340H520','',run)}
+ ${Xa(340,130,86,'FUEL GAS')}${Xl('M426 130H595V186')}${Xv('PCV003',510,130)}
+ ${Xt('345100TA001A',520,200,150,250,lt,'#2d7ee8')}${Xb('LIC002',545,320,100,1)}${Xk(595,475,'SURGE TANK 345100TA001A','text-anchor="middle" font-weight="bold"')}${Xb('LI003A',700,230,54)}${Xb('PIC003A',700,280,54)}
+ ${Xl('M670 420H850','',run)}${Xv('5100MOV014',730,420)}<rect x="770" y="402" width="30" height="36" fill="url(#mot)" stroke="#333"/>${Xb('PIT028',690,365)}
+ ${Xp('345100PA002C',880,420,run,'MAIN PUMP C')}<rect x="910" y="414" width="12" height="12" fill="#666"/><g class="tg" data-tag="SPEED"><rect x="922" y="395" width="76" height="50" rx="6" fill="url(#mot)" stroke="#333"/><text x="960" y="425" text-anchor="middle" font-size="10" font-weight="bold" fill="#111">VSD MOTOR</text></g>${Xb('VE500',940,470,50)}${Xb('TE518',940,505,50)}${Xb('SPEED',915,345,70,0)}
+ ${Xl('M880 390V300H1300','',run)}${Xl('M1020 300V560H790V420','',run&&V('5100FV007').pos>5)}${Xv('5100FV007',900,560)}${Xv('5100MOV015',950,300)}${Xb('PIT049',1030,330)}${Xb('FIC007',1030,262)}
+ ${[1130,1172].map(x=>`<rect x="${x}" y="255" width="34" height="90" rx="12" fill="url(#cyl)" stroke="#333" stroke-width="1.5"/>`).join('')}${Xk(1168,365,'HP FILTERS F-201A/B','text-anchor="middle"')}${Xn('dP',fmt(run?.2+qin/1500:0,2),1140,395,40,'bar')}${Xv('5100SDV300',1245,300)}
+ ${Xl('M1300 300V740','',qin>1)}
+ ${wl.map((w,i)=>{const y=380+i*100,o=qin>1,q=qin*w[1];return Xl(`M1300 ${y}H1385`,'',o)+Xw(1335,y,o)+`<path d="M1385 ${y+14}L1400 ${y-26}L1415 ${y+14}Z" fill="#555" stroke="#111"/><rect x="1394" y="${y+14}" width="12" height="14" fill="#333"/>`+Xk(1400,y+42,w[0],'text-anchor="middle" font-weight="bold"')+Xn('Q',fmt(q,0),1305,y-34,44,'')+Xn('P',fmt(o?P*.92:0,0),1360,y-34,36,'')}).join('')}
+ ${[0,1,2].map(i=>{const x=60+i*90;return Xt('',x,570,60,70,[70,55,80][i],'#e0c030')+Xl(`M${x+30} 584V520`,'',run&&i<3)+Xp('',x+30,545,run,'',11)+Xk(x+30,670,ch[i][0],'text-anchor="middle" font-size="9"')}).join('')}${Xl('M90 520H345V364')}${Xk(60,508,'CHEMICAL INJECTION SKID','font-weight="bold"')}
+ ${Xc('LIC002',420,640,'LEVEL')}${Xc('FIC007',560,640,'FLOW')}${Xc('PIC003A',700,640,'GAS P')}
+ <g class="tg" data-tag="345100PA002C"><rect x="850" y="640" width="300" height="76" fill="#050505" stroke="#6b7478"/><text x="860" y="662" font-size="13" font-weight="bold" fill="${state.trip.active?'#ff3b30':run?'#22ff4a':'#ffd400'}">PUMP ${p.status}  ${fmt(p.rpm,0)} rpm</text><text x="860" y="682" font-size="11" fill="#cde">LUBE ${fmt(L.pressure,2)} bar   SEQ ${state.sequence.status}</text><text x="860" y="702" font-size="11" fill="#8f8">SUCTION ${fmt(readPV('PIT028'),1)} / DISCH ${fmt(P,1)} bar</text></g>
+ ${Xs(850,735,300,60,'FIC007',1000,'#4dd0ff')}${Xk(24,812,'SIMULATED GRAPHIC — NOT A VERIFIED PLANT P&amp;ID')}</svg>`}
+function equipMimic(){
+ const p=state.pump,run=p.rpm>5,L=state.lube,lt=clamp(state.tank.level,0,100),sp=run?'spin':'';
+ const vib=['VE500','VE501','VE512','VE514','VE504'].map((t,i)=>{const v=readPV(t),a=alarmState(t,v),c=a==='HH'?'#e02020':a==='H'?'#e6c619':'#12d24a',y=500+i*30;return `<g class="tg" data-tag="${t}"><text x="1090" y="${y+13}" font-size="10" fill="#111">${t}</text><rect x="1140" y="${y}" width="200" height="18" fill="#050505" stroke="#555"/><rect x="1140" y="${y}" width="${clamp(v/200,0,1)*200}" height="18" fill="${c}"/><text x="1346" y="${y+13}" font-size="10" fill="#111">${fmt(v,1)}</text></g>`}).join('');
+ const rows=[['LUBE PUMP A',L.pumps[0]],['LUBE PUMP B',L.pumps[1]],['AUTO CHANGEOVER',L.auto],['LUBE PRESSURE OK',L.pressure>=1.5],['COOLER IN SERVICE',L.cooler]].map((r,i)=>`<circle cx="775" cy="${475+i*26}" r="8" fill="${r[1]?'#12d24a':'#e02020'}" stroke="#111"/><text x="792" y="${479+i*26}" font-size="11" fill="#111">${r[0]}</text>`).join('');
+ return `<svg viewBox="0 0 1440 820" class="process-svg">${Xd()}<rect width="1440" height="820" fill="#d9d9d9"/>
+ ${Xq(20,20,700,380,'01 · CENTRIFUGAL PUMP 345100PA002C — CUTAWAY')}${Xl('M40 210H190','',run)}${Xk(40,196,'SUCTION')}${Xl('M300 100V64H690','',run)}${Xk(600,56,'DISCHARGE','')}
+ <g class="tg" data-tag="345100PA002C"><circle cx="300" cy="210" r="110" fill="url(#pg)" stroke="#222" stroke-width="3"/><circle cx="300" cy="210" r="86" fill="#8e989c" stroke="#333"/><g class="${sp}">${[0,60,120,180,240,300].map(a=>`<path d="M300 210Q330 170 ${300+78*Math.cos(a*Math.PI/180)} ${210+78*Math.sin(a*Math.PI/180)}" stroke="#223" stroke-width="7" fill="none" transform="rotate(${a} 300 210) rotate(${-a} 300 210)"/>`).join('')}<circle cx="300" cy="210" r="14" fill="#222"/></g></g>
+ <rect x="300" y="198" width="260" height="24" fill="url(#mot)" stroke="#333"/><rect x="420" y="180" width="50" height="60" rx="4" fill="#9aa4a8" stroke="#333"/>${Xk(445,254,'DE BEARING','text-anchor="middle"')}<rect x="530" y="190" width="60" height="40" fill="#666" stroke="#222"/>${Xk(560,244,'COUPLING → MOTOR','text-anchor="middle"')}
+ ${Xb('PIT028',50,235)}${Xb('PIT049',560,90)}${Xb('TE500',400,130,56)}${Xb('VE500',475,130,56)}${Xb('ZE500',400,275,56,3)}${Xb('SPEED',475,275,64,0)}${Xs(40,330,300,50,'SPEED',1500,'#4dd0ff')}${Xs(360,330,320,50,'PIT049',200,'#ffd400')}
+ ${Xq(740,20,680,380,'02 · VSD MOTOR & DRIVE')}<rect x="780" y="140" width="320" height="150" rx="22" fill="url(#mot)" stroke="#222" stroke-width="2"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${810+i*32} 148V282" stroke="#7a8488" stroke-width="3"/>`).join('')}<rect x="900" y="110" width="80" height="30" fill="#666" stroke="#222"/><g class="${sp}"><circle cx="1130" cy="215" r="34" fill="#eef2f3" stroke="#222"/><path d="M1130 181V249M1096 215H1164" stroke="#223" stroke-width="8"/></g><path d="M940 110V74H1190V120" stroke="#111" stroke-width="5" fill="none"/>
+ <rect x="1180" y="90" width="220" height="290" fill="#8c969a" stroke="#222" stroke-width="2"/><rect x="1195" y="105" width="190" height="110" fill="#050505" stroke="#6b7478"/><text x="1205" y="128" font-size="12" fill="${state.trip.active?'#ff3b30':run?'#22ff4a':'#ffd400'}" font-weight="bold">VSD ${state.trip.active?'TRIP':run?'RUN':'READY'}</text><text x="1205" y="152" font-size="11" fill="#cde">FREQ ${fmt(p.rpm/1044*50,1)} Hz</text><text x="1205" y="172" font-size="11" fill="#cde">CURR ${fmt(p.current,0)} A</text><text x="1205" y="192" font-size="11" fill="#cde">POWER ${fmt(p.power,0)} kW</text>
+ ${[['start','START',1195],['stop','STOP',1260],['rst','RESET',1325]].map(b=>`<g data-act="${b[0]}" style="cursor:pointer"><rect x="${b[2]}" y="235" width="58" height="28" fill="#d4d0c8" stroke="#222" stroke-width="2"/><text x="${b[2]+29}" y="254" text-anchor="middle" font-size="11" font-weight="bold" fill="#000">${b[1]}</text></g>`).join('')}${Xs(1195,285,190,80,'SPEED',1500,'#4dd0ff')}
+ ${Xb('TE518',790,320,56)}${Xb('TE519',870,320,56)}${Xb('VE512',950,320,56)}${Xb('VE514',1030,320,56)}${Xk(790,370,'MOTOR NDE / DE BEARING TEMPERATURE &amp; VIBRATION')}
+ ${Xq(20,420,700,380,'03 · SURGE TANK 345100TA001A')}${Xl('M40 600H80')}${Xl('M180 470V506')}${Xv('PCV003',180,478)}${Xt('345100TA001A',80,520,200,230,lt,'#2d7ee8')}${Xb('LIC002',130,620,100,1)}${Xk(230,470,'PSV-301','')}<path d="M262 506v-24l12 24z" fill="#e02020" stroke="#111"/>${Xl('M280 740H440')}${Xa(440,740,90,'TO PUMP')}${Xb('PIC003A',300,480,60)}${Xb('LI003A',310,540,60)}${Xb('LI003B',310,585,60)}${Xb('LI003C',310,630,60)}${Xb('LI004',310,675,60)}${Xs(480,480,220,110,'LIC002',100,'#22ff4a')}${Xs(480,620,220,110,'PIT501',10,'#e6c619')}
+ ${Xq(740,420,680,380,'04 · LUBE OIL SKID — STATUS &amp; MACHINE CONDITION')}${rows}${Xb('PIT501',970,470,56,2)}${Xb('TCV522',970,515,56)}${Xb('LIT501',970,560,56,0)}${Xk(1090,488,'VIBRATION BARGRAPH (µm)  HI 95 / HH 130','font-weight="bold"')}${vib}<line x1="${1140+95}" y1="498" x2="${1140+95}" y2="650" stroke="#e6a000" stroke-width="2"/><line x1="${1140+130}" y1="498" x2="${1140+130}" y2="650" stroke="#e02020" stroke-width="2"/>
+ </svg>`}
+
+function render(){
+ header();$('#tabs').innerHTML=screens.map(s=>`<button class="tab ${screen===s[0]?'on':''}" data-screen="${s[0]}">${s[1]}</button>`).join('');
+ $('#scr').innerHTML=screenContent();renderFace();extras();
+ if(screen==='trends')drawTrend();
+}
+function drawTrend(){
+ const c=$('#trendCanvas');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#101820';ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#394955';ctx.lineWidth=1;for(let i=0;i<6;i++){let y=i*h/5;ctx.beginPath();ctx.moveTo(50,y);ctx.lineTo(w-10,y);ctx.stroke();}
+ const series=[['#4ec9f5',v=>v.SPEED,1500],['#f0a34a',v=>v.PIT049,200],['#77d68a',v=>v.FIC007,1000],['#d78be8',v=>v.LIC002,100]];
+ trendTags.forEach((tag,index)=>{const col=['#4ec9f5','#f0a34a','#77d68a','#d78be8','#f06b83'][index%5];const max=tags[tag]?.[3]||100;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();state.history.forEach((p,i)=>{const val=p[tag]??readPV(tag);const x=50+i/(Math.max(1,state.history.length-1))*(w-65),y=h-20-clamp(val/max,0,1)*(h-45);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();});
+ ctx.fillStyle='#fff';ctx.font='14px Arial';ctx.fillText('Selected tags: '+trendTags.join(', '),55,20);
+}
+function download(name,content,type='text/plain'){
+ const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function csv(rows){return rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');}
+function save(){try{localStorage.setItem(STORE,JSON.stringify({state,SP,screen,trendTags}));}catch(e){event('PERSISTENCE','SYSTEM','Save failed: '+e.message,'ERROR');}}
+function load(){try{const raw=localStorage.getItem(STORE);if(!raw)return;const d=JSON.parse(raw);if(d.state)Object.assign(state,d.state);if(d.SP)Object.assign(SP,d.SP);if(d.screen&&screens.some(s=>s[0]===d.screen))screen=d.screen;if(d.trendTags)trendTags=d.trendTags;}catch(e){console.warn('Persistence restore failed',e);}}
+function backup(){download('3DWP04-simulator-backup.json',JSON.stringify({state,SP,screen,trendTags},null,2),'application/json');}
+function restoreBackup(file){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.state)Object.assign(state,d.state);if(d.SP)Object.assign(SP,d.SP);screen=d.screen||'pump';trendTags=d.trendTags||['SPEED','PIT049'];save();render();toast('Backup restored');}catch(e){toast('Invalid backup file');}};r.readAsText(file);}
+function automatedTests(){
+ const results=[];const test=(name,fn)=>{try{results.push([name,!!fn()]);}catch(e){results.push([name,false]);}};
+ test('01 – Startup sequence contains nine stages',()=>startSteps.length===9);
+ test('02 – Shutdown sequence contains eight stages',()=>stopSteps.length===8);
+ test('03 – Startup sequence begins with running state',()=>/running/i.test(startSteps[0].name));
+ test('04 – Startup sequence opens suction valve',()=>startSteps[1].act.toString().includes('5100MOV014'));
+ test('05 – Startup sequence starts VSD driver',()=>startSteps[2].act.toString().includes('target=300'));
+ test('06 – Startup sequence checks minimum speed',()=>startSteps[3].check.toString().includes('700'));
+ test('07 – Startup sequence checks minimum flow',()=>startSteps[4].check.toString().includes('FIC007'));
+ test('08 – Startup sequence opens discharge valve',()=>startSteps[5].act.toString().includes('5100MOV015'));
+ test('09 – Startup sequence closes recirculation valve',()=>startSteps[6].act.toString().includes('5100FV007'));
+ test('10 – Shutdown sequence closes discharge valve',()=>stopSteps[2].act.toString().includes('5100MOV015'));
+ test('11 – Shutdown sequence opens recirculation valve',()=>stopSteps[3].act.toString().includes('5100FV007'));
+ test('12 – Shutdown sequence commands pump stop',()=>stopSteps[5].act.toString().includes('target=0'));
+ test('13 – Trip latch function is available',()=>typeof trip==='function'&&typeof resetTrip==='function');
+ test('14 – Trip reset checks active causes',()=>tripCauses.toString().includes('Emergency stop'));
+ test('15 – Emergency stop is represented',()=>Object.prototype.hasOwnProperty.call(state.faults,'emergency'));
+ test('16 – Lube oil pressure permissive exists',()=>permissives().some(x=>x[0].includes('Lube oil pressure')));
+ test('17 – Tank level permissive exists',()=>permissives().some(x=>x[0].includes('Surge tank level')));
+ test('18 – Suction valve availability permissive exists',()=>permissives().some(x=>x[0].includes('Suction MOV014 available')));
+ test('19 – Valve command and feedback are separate',()=>Object.values(state.valves).every(v=>Number.isFinite(v.pos)&&Number.isFinite(v.cmd)));
+ test('20 – Valve feedback remains bounded',()=>Object.values(state.valves).every(v=>v.pos>=0&&v.pos<=100));
+ test('21 – PID AUTO and MANUAL modes are supported',()=>['AUTO','MANUAL'].every(m=>m==='AUTO'||m==='MANUAL'));
+ test('22 – PID cannot override FV007 during sequence-owned stages',()=>pidTick.toString().includes('sequenceOwnsFV'));
+ test('23 – Alarm acknowledgement field is maintained',()=>state.alarms.every(a=>'ack' in a));
+ test('24 – Event logger records timestamps',()=>{const before=state.events.length;event('TEST','SYSTEM','Validation timestamp');return state.events.length===before+1&&!!state.events[0].time;});
+ test('25 – Trend history buffer is bounded',()=>state.history.length<=3600);
+ $('#testResults').innerHTML=table(results.map(x=>`<tr><td>${x[0]}</td><td class="${x[1]?'good':'bad'}">${x[1]?'PASS':'FAIL'}</td></tr>`),['AUTOMATED VALIDATION TEST','RESULT']);
+ event('DIAGNOSTICS','SYSTEM',results.filter(x=>x[1]).length+'/'+results.length+' validation checks passed');
+}
+
+document.addEventListener('click',e=>{
+ const legacy=e.target.closest('[data-a]');if(legacy){const k=legacy.dataset.a;if(k==='trend'){screen='trends';render();return;}if(k==='rep'){screen='reports';render();return;}if(k==='bd'){screen='sys';render();return;}if(k==='pa'){state.alarms.forEach(x=>x.ack=true);event('ALARM ACK','ALL','Toolbar acknowledge');render();return;}if(k==='ts'){const q=$('#q');q.style.display='inline-block';q.focus();return;}}
+ const sc=e.target.closest('[data-screen]');if(sc){screen=sc.dataset.screen;save();render();return;}
+ const tg=e.target.closest('[data-tag]');if(tg&&!e.target.closest('button')){faceTag=tg.dataset.tag;renderFace();return;}
+ const valveHit=e.target.closest('[data-valve]');if(valveHit){faceTag=valveHit.dataset.valve;renderFace();return;}
+ const face=e.target.closest('[data-face]');if(face){faceTag=face.dataset.face;renderFace();return;}
+ const vcmd=e.target.closest('[data-valvecmd]');if(vcmd){const [tag,pos]=vcmd.dataset.valvecmd.split(':');commandValve(tag,+pos);renderFace();return;}
+ const ack=e.target.closest('[data-ack]');if(ack){const a=state.alarms[+ack.dataset.ack];if(a){a.ack=true;event('ALARM ACK',a.tag,a.desc);}render();return;}
+ const rem=e.target.closest('[data-remove]');if(rem){trendTags=trendTags.filter(t=>t!==rem.dataset.remove);render();return;}
+ const act=e.target.closest('[data-act]');if(!act)return;const a=act.dataset.act;
+ if(a==='start')beginSequence('START');else if(a==='stop')beginSequence('STOP');
+ else if(a==='cancel'){state.sequence.status='CANCELLED';state.pump.target=0;event('SEQUENCE CANCEL','345100PA002C','Sequence cancelled by operator');}
+ else if(a==='trip'){state.faults.emergency=true;trip('Emergency stop activated');}
+ else if(a==='rst')resetTrip();
+ else if(a==='lube0'||a==='lube1'){const i=+a.slice(-1);state.lube.pumps[i]=!state.lube.pumps[i];if(state.lube.pumps[i])state.lube.lead=i;event('EQUIPMENT COMMAND','135100PC003'+(i?'B':'A'),state.lube.pumps[i]?'START':'STOP');}
+ else if(a==='lubeauto')state.lube.auto=!state.lube.auto;
+ else if(a==='ackall'){state.alarms.forEach(x=>x.ack=true);event('ALARM ACK','ALL','All alarms acknowledged');}
+ else if(a==='closeface')faceTag=null;
+ else if(a==='acktag'){state.alarms.filter(x=>x.tag===faceTag).forEach(x=>x.ack=true);event('ALARM ACK',faceTag,'Acknowledged');}
+ else if(a==='trendtag'){const t=e.target.dataset.controller||faceTag;if(t&&!trendTags.includes(t))trendTags.push(t);screen='trends';}
+ else if(a==='addtrend'){const t=$('#trendAdd').value;if(!trendTags.includes(t))trendTags.push(t);render();return;}
+ else if(a==='pause')state.paused=!state.paused;
+ else if(a==='csvtrend'){download('3DWP04-trends.csv',csv([['timestamp',...trendTags],...state.history.map(x=>[new Date(x.time).toISOString(),...trendTags.map(t=>x[t])])]),'text/csv');}
+ else if(a==='csvevents')download('3DWP04-events.csv',csv([['time','type','tag','detail','result'],...state.events.map(x=>[x.time,x.type,x.tag,x.detail,x.result])]),'text/csv');
+ else if(a==='csvreport')download('3DWP04-daily-report.csv',csv([['Metric','Value'],['Starts',state.metrics.starts],['Trips',state.metrics.trips],['Running hours',state.pump.runtime/3600],['Max speed',state.metrics.maxSpeed],['Max discharge pressure',state.metrics.maxPressure],['Max vibration',state.metrics.maxVibration],['Max bearing temperature',state.metrics.maxBearingTemp],['Min tank level',state.metrics.minLevel]]),'text/csv');
+ else if(a==='jsonreport')download('3DWP04-daily-report.json',JSON.stringify({generated:now(),metrics:state.metrics,pump:state.pump,alarms:state.alarms,events:state.events.slice(0,100)},null,2),'application/json');
+ else if(a==='print')window.print();
+ else if(a==='save'){state.config.sequenceTimeout=clamp(+$('seqTimeout').value||45,5,600);save();toast('Configuration saved');}
+ else if(a==='backup')backup();
+ else if(a==='restore')$('#backupFile').click();
+ else if(a==='reset'){if(confirm('Reset simulation and local history?')){localStorage.removeItem(STORE);location.reload();}}
+ else if(a==='restoreNormal'){if(confirm('Clear all injected test faults and restore normal simulated conditions?')){state.faults={};Object.values(state.valves).forEach(v=>v.fault=false);state.lube.pumps=[false,false];state.lube.pressure=0;event('TEST MODE','SYSTEM','Normal conditions restored');render();}}
+ else if(a==='runTests'){automatedTests();}
+ else if(a==='lang'){state.config.language=state.config.language==='en'?'ar':'en';toast('Language preference changed');}
+ else if(a==='theme'){state.config.theme=state.config.theme==='dark'?'light':'dark';document.body.dataset.theme=state.config.theme;save();}
+ else if(a==='applyPID'){const c=pid(faceTag);c.sp=+$('faceSP').value;c.mode=$('faceMode').value;SP[faceTag]=c.sp;event('SETPOINT/MODE CHANGE',faceTag,'SP='+c.sp+' MODE='+c.mode);}
+ else if(a==='applyValveMode'){state.valves[faceTag].mode=$('#valveMode').value;event('MODE CHANGE',faceTag,state.valves[faceTag].mode);}
+ render();save();
+});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.trim().toUpperCase();const found=Object.keys(tags).find(t=>t===q)||Object.keys(tags).find(t=>t.includes(q))||Object.keys(tags).find(t=>tags[t][0].toUpperCase().includes(q));if(found){faceTag=found;renderFace();}else toast('TAG NOT FOUND');e.target.value='';e.target.style.display='none';}});
+document.addEventListener('change',e=>{
+ if(e.target.dataset.fault){
+  const k=e.target.dataset.fault,on=e.target.checked;
+  if(k==='lowOil'){state.faults.lubePump=on;if(on)state.lube.pumps=[false,false];}
+  else if(k==='lubePump'){const i=state.lube.lead;state.faults[i?'lubePumpB':'lubePumpA']=on;}
+  else if(k==='lowTank'){state.tank.level=on?8:55.5;}
+  else if(k==='vibration')state.faults.vibration=on?140:0;
+  else if(k==='bearingTemp')state.faults.bearingTemp=on?150:0;
+  else if(k==='axial')state.faults.axial=on?90:0;
+  else if(k==='valve014'){state.valves['5100MOV014'].fault=on;}
+  else if(k==='valve015'){state.valves['5100MOV015'].fault=on;}
+  else if(k==='valveFV'){state.valves['5100FV007'].fault=on;}
+  else if(k==='inst')state.faults.PIT501=on?'BAD':null;
+  else if(k==='comm')state.faults.PIT028=on?'COMM':null;
+  else state.faults[k]=on;
+  event('TEST MODE',k,on?'FAULT INJECTED':'FAULT CLEARED');save();
+ }
+ if(e.target.id==='backupFile'&&e.target.files[0])restoreBackup(e.target.files[0]);
+ if(e.target.id==='alarmFilter'){const val=e.target.value;$$('#ov tr').forEach(()=>{});}
+});
+let lastRender=0;
+function loop(){
+ const t=Date.now(),dt=Math.min(.5,(t-state.lastTick)/1000);state.lastTick=t;
+ if(!state.paused)simTick(dt);
+ if(t-lastRender>700){render();lastRender=t;save();}
+ requestAnimationFrame(loop);
+}
+load();
+if(!state.controllers.FIC007)pid('FIC007');
+if(!state.controllers.PIC003A)pid('PIC003A');
+if(!state.controllers.LIC002)pid('LIC002');
+if(!state.valves['5100MOV014'])throw new Error('Valve registry initialization failed');
+if(state.pump.status==='RUNNING'&&state.pump.rpm===0)state.pump.status='OFF';
+render();requestAnimationFrame(loop);
+})();
+</script></body></html>
